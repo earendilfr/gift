@@ -14,7 +14,7 @@ $$ LANGUAGE plpgsql;
 --
 CREATE TABLE categories (
     category_id serial PRIMARY KEY,
-    categoryiname varchar(50) NOT NULL default '' UNIQUE
+    categoryname varchar(50) NOT NULL default '' UNIQUE
 );
 
 INSERT INTO 
