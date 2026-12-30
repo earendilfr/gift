@@ -48,7 +48,6 @@ CREATE TABLE users (
     email varchar(255) NOT NULL DEFAULT '',
     approved boolean NOT NULL DEFAULT false,
     admin boolean NOT NULL DEFAULT false,
-    notification boolean NOT NULL DEFAULT false,
     need_password_change boolean NOT NULL DEFAULT false,
 );
 
@@ -88,13 +87,14 @@ CREATE TABLE memberships (
 CREATE TABLE items (
     item_id uuid DEFAULT uuidv4() PRIMARY KEY,
     user_id integer NOT NULL REFERENCES users ON DELETE CASCADE,
+    create_user_id integer NOT NULL REFERENCES users ON DELETE CASCADE,
     category_id integer NOT NULL REFERENCES categories ON DELETE RESTRICT,
     description varchar(255) NOT NULL DEFAULT '',
-    price money,
+    price numeric,
+    store varchar(255) NOT NULL DEFAULT '',
     url varchar(255) NOT NULL DEFAULT '',
     comment text,
     image_filename varchar(255),
-    visible_owner boolean NOT NULL DEFAULT false,
     last_modified timestamp NOT NULL DEFAULT current_timestamp
 );
 
