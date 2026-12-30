@@ -18,7 +18,7 @@ CREATE TABLE categories (
 );
 
 INSERT INTO 
-    categories(category)
+    categories(categoryname)
 VALUES 
     ('Books'),
     ('Music'),
