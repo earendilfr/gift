@@ -14,7 +14,7 @@ $$ LANGUAGE plpgsql;
 --
 CREATE TABLE categories (
     category_id serial PRIMARY KEY,
-    category varchar(50) NOT NULL default '' UNIQUE
+    categoryiname varchar(50) NOT NULL default '' UNIQUE
 );
 
 INSERT INTO 
@@ -48,18 +48,13 @@ CREATE TABLE users (
     email varchar(255) NOT NULL DEFAULT '',
     approved boolean NOT NULL DEFAULT false,
     admin boolean NOT NULL DEFAULT false,
-    need_password_change boolean NOT NULL DEFAULT false,
+    need_password_change boolean NOT NULL DEFAULT false
 );
 
-CREATE TRIGGER user_modified_update
-    BEFORE UPDATE ON users
-    FOR EACH ROW
-    EXECUTE PROCEDURE update_last_modified();
-
 INSERT INTO 
-    users(username, password, approved, admin, comment)
+    users(username, password, approved, admin)
 VALUES
-    ('admin', '$argon2id$v=19$m=4096,t=3,p=1$b29waTBJZWo$7GkhwtPfs+efGLMgjAHUDfJopFJWya34556jnVeg/us', true, true, 'Default admin account. Please change the password');
+    ('admin', '$argon2id$v=19$m=4096,t=3,p=1$b29waTBJZWo$7GkhwtPfs+efGLMgjAHUDfJopFJWya34556jnVeg/us', true, true);
 
 --
 -- Table families
@@ -67,7 +62,7 @@ VALUES
 --
 CREATE TABLE families (
     family_id serial PRIMARY KEY,
-    family_name varchar(50) NOT NULL UNIQUE
+    familyname varchar(50) NOT NULL UNIQUE
 );
 
 --
