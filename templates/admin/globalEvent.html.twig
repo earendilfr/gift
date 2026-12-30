@@ -1,0 +1,70 @@
+{#
+ # Admin - Edit/Create Global Event
+ #}
+
+{% extends "layout/layout.html.twig" %}
+
+{% block css %}
+  {{ parent() }}
+  {{ block("error_css") }}
+{% endblock %}
+
+{% block js %}
+  {{ parent() }}
+  {{ block("error_js") }}
+{% endblock %}
+
+{% block title %}Gift - Admin - Event {{ eventId ? "Edit" : "Create" }}{% endblock %}
+
+{% block content%}
+<section class="container" id="globalEventEdit">
+  <div class="row justify-content-center">
+    {% include "layout/message.html.twig" %}
+    <!--
+    {{ dump(preloadValues)|raw }}
+    -->
+    <div class="col-md-12">
+      <div class="card m-3">
+        {% if preloadValues.event_id %}
+        <form class="card-body form-horizontal" method="post" action="{{ url_for("admin-global-event-edit-submit", {"eid": preloadValues.event_id}) }}">
+          <fieldset>
+            <legend class="border-bottom pb-2 text-center">{{ "Modify the event"|translate }}</legend>
+            <input type="hidden" id="event_id" name="event_id" value="{{ preloadValues.event_id }}" />
+        {% else %}
+        <form class="card-body form-horizontal" method="post" action="{{ url_for("admin-global-event-create-submit") }}">
+          <fieldset>
+            <legend class="border-bottom pb-2 text-center">{{ "Create the event"|translate }}</legend>
+        {% endif %}
+            <div class="input-group row mb-3">
+              <label class="col-sm-2 col-form-label" for="description">{{ "Event Description"|translate }}</label>
+              <input type="text" class="col-sm-10 form-control{{ validation.description ? " border-danger" : "" }}" id="description" name="description" maxlength="255" value="{{ preloadValues.description }}" required />
+              {% if validation.description %}
+              <span class="col-sm-2">&nbsp;</span>
+              <span class="help-inline text-danger">{{ validation.description|join(", ") }}</span>
+              {% endif %}
+            </div>
+            <div class="input-group row mb-3">
+              <label class="col-sm-2 col-form-label" for="event_date">{{ "Event Date"|translate }}</label>
+              <input type="date" class="col-sm-10 form-control{{ validation.event_date ? " border-danger" : "" }}" id="event_date" name="event_date" value="{{ preloadValues.event_date }}" required />
+              {% if validation.event_date %}
+              <span class="help-inline text-danger">{{ validation.event_date|join(", ") }}</span>
+              {% endif %}
+            </div>
+            <div class="input-group row mb-3">
+              <label class="col-sm-2 col-form-label" for="recurring">{{ "Recurring"|translate }}</label>
+              <div id="flags" class="col-sm-10">
+                <input type="hidden" id="recurring" name="recurring" value="0" />
+                <input type="checkbox" class="form-check-input" id="recurring" name="recurring" {{ preloadValues.recurring ? "checked" : "" }} value="1" />
+              </div>
+            </div>
+            <div class="col-12 mt-3">
+              <button class="btn btn-primary" type="submit">{{ (preloadValues.event_id ? "Update" : "Add")|translate }}</button>
+              <a class="btn btn-secondary" href="{{ url_for("admin-global-events-page") }}">{{ "Cancel"| translate }}</a>
+            </div>
+          </fieldset>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

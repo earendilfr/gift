@@ -1,0 +1,51 @@
+{#
+ # Add layout for navbar in page
+ #}
+
+<nav class="navbar navbar-expand-lg bg-body-tertiary mb-4">
+  <div class="container">
+    <a class="navbar-brand" href="#">
+      <i class="bi bi-gift"></i> {{ config?.app_name|html }}
+    </a>
+    {% if loggedUserId|default(false) %}
+    <ul class="navbar-nav me-auto mb-2 mb-md-0">
+      <li class="nav-item">
+        <a class="nav-link{{ currentRouteName is same as ("home-page") ? " is-active" : "" }}" href="{{ url_for("home-page") }}">{{ "Home"|translate }}</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link{{ currentRouteName is same as ("my-shop-page") ? " is-active" : "" }}" href="{{ url_for("my-shop-page") }}">{{ "My Shopping List"|translate }}</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link{{ currentRouteName is same as ("shop-list-page") ? " is-active" : "" }}" href="{{ url_for("shop-list-page", {"uid": loggedUserId}) }}">{{ "My Items (printable)"|translate }}</a>
+      </li>
+    </ul>
+    <ul class="navbar-nav mb-2 mb-md-0">
+      <li class="nav-item">
+        <a class="nav-link{{ currentRouteName is same as ("my-profile-page") ? " is-active" : "" }}" href="{{ url_for("my-profile-page") }}">{{ "My Profile"|translate }}</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link{{ currentRouteName is same as ("my-events-page") ? " is-active" : "" }}" href="{{ url_for("my-events-page") }}">{{ "My Events"|translate }}</a>
+      </li>
+      {% if isAdmin|default(false) %}
+      <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" htref="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+          Admin
+        </a>
+        {#
+         #<ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
+         #}
+        <ul class="dropdown-menu">
+          <li><a class="dropdown-item{{ currentRouteName is same as ("admin-users-page") ? " is-active" : "" }}" href="{{ url_for("admin-users-page") }}">{{ "Manage Users"|translate }}</a></li>
+          <li><a class="dropdown-item{{ currentRouteName is same as ("admin-families-page") ? " is-active" : "" }}" href="{{ url_for("admin-families-page") }}">{{ "Manage Families"|translate }}</a></li>
+          <li><a class="dropdown-item{{ currentRouteName is same as ("admin-categories-page") ? " is-active" : "" }}" href="{{ url_for("admin-categories-page") }}">{{ "Manage Categories"|translate }}</a></li>
+          <li><a class="dropdown-item{{ currentRouteName is same as ("admin-global-events-page") ? " is-active" : "" }}" href="{{ url_for("admin-global-events-page") }}">{{ "Manage Global Events"|translate }}</a></li>
+        </ul>
+      </li>
+      {% endif %}
+      <li class="nav-item">
+        <a class="nav-link" href="{{ url_for("logout-submit") }}">{{ "Logout (%s)"|translate(loggedUsername) }}</a>
+      </li>
+    </ul>
+    {% endif %}
+  </div>
+</nav>

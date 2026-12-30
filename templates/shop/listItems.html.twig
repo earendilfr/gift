@@ -1,0 +1,122 @@
+{#
+ # Shop list page
+ #}
+
+{% extends "layout/layout.html.twig" %}
+
+{% block css %}
+  {{ parent() }}
+  {{ block("error_css") }}
+{% endblock %}
+  
+{% block js %}
+  {{ parent() }}
+  {{ block("error_js") }}
+{% endblock %}
+        
+{% block title %}Gift - {{ "Shopping list for"|translate }} {{ shopUser.fullname|default(shopUser.username) }}{% endblock %}
+
+{% block content %}
+<section id="shopList" class="container">
+  {% include "layout/message.html.twig" %}
+  <div class="row bg-body-tertiary border rounded m-2">
+    <div class="col-m-12">
+      <p class="h2 m-3">{{ "Shopping List for"|translate }} {{ shopUser.fullname|default(shopUser.username) }}</p>
+      <table class="table table-bordered table-striped table-hover my-2 align-middle">
+        <thead>
+          <tr>
+            <th>{{ "Description"|translate }}</th>
+            <th>{{ "Category"|translate }}</th>
+            <th>{{ "Price"|translate }}</th>
+            <th>{{ "Store/Location"|translate }}</th>
+            {% if shopUserId !== loggedUserId %}
+            <th>{{ "Status"|translate }}</th>
+            {% endif %}
+            <th>&nbsp;</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if shopItems|length > 0 %}
+          {% for item in shopItems %}
+          <tr>
+            <td>
+              {{ item.description }}
+              <i class="bi bi-chat-left-dots-fill fs-6 text-primary" data-bs-container="body" data-bs-toggle="popover" data-bs-content="{{ item.comment }}" data-bs-trigger="hover"></i>
+              {% if item.create_user_id !== shopUserId %}<br/>
+              <span class="fst-italic">{{ "Proposed by %s"|translate(item.create_user) }}</span>
+              {% endif %}
+            </td>
+            <td>{{ item.category }}</td>
+            <td>{{ item.price|default("-") }}</td>
+            <td>{{ item.store|default("-") }}</td>
+            {% if item.user_id !== loggedUserId %}
+            <td class="fst-italic">
+            {% if item.bought and item.reserved_user_id === loggedUserId %}
+              <span class="bold">{{ "Bought by you"|translate }}</span>
+            {% elseif item.bought and item.reserved_user_id is not null %}
+              {{ "Bought"|translate }}
+            {% elseif item.reserved_user_id === loggedUserId %}
+              <span class="bold">{{ "Reserved by you"|translate }}</span>
+            {% elseif item.reserved_user_id is not null %}
+              {{ "Reserved"|translate }}
+            {% else %}
+              {{ "Available"|translate }}
+            {% endif %}
+            </td>
+            {% endif %}
+            <td align="right">
+              <div class="d-flex justify-content-end">
+                {% if item.create_user_id === loggedUserId %}
+                {{ url_for("shop-list-item-edit-page", {"uid": shopUserId, "iid": item.item_id})|btnedit }}
+                {{ url_for("shop-list-item-delete-submit", {"uid": shopUserId, "iid": item.item_id})|btndelete(item.description) }}
+                {% endif %}
+                {% if item.user_id !== loggedUserId %}
+                  {% if item.reserved_user_id === loggedUserId %}
+                <form method="post" action="{{ url_for("shop-list-item-release-submit", {"uid": shopUserId, "iid": item.item_id}) }}">
+                  <input type="hidden" name="action" value="release" />
+                  <button type="submit" class="py-0 btn btn-link" aria-label="{{ "Release"|translate }}" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="{{ "Release"|translate }}">
+                    <i class="bi bi-unlock fs-6 text-dark"></i>
+                  </button>
+                </form>
+                  {% else %}
+                <form method="post" action="{{ url_for("shop-list-item-reserve-submit", {"uid": shopUserId, "iid": item.item_id}) }}">
+                  <input type="hidden" name="action" value="reserve" />
+                  <button type="submit" class="py-0 btn btn-link" aria-label="{{ "Reserve"|translate }}" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="{{ "Reserve"|translate }}" {{ item.reserved_user_id is null ? "" : " disabled" }}>
+                    <i class="bi bi-lock fs-6 text-{{ item.reserved_user_id is null ? "dark" : "secondary" }}"></i>
+                  </button>
+                </form>
+                  {% endif %}
+                  {% if item.bought and item.reserved_user_id === loggedUserId %}
+                <form method="post" action="{{ url_for("shop-list-item-return-submit", {"uid": shopUserId, "iid": item.item_id}) }}">
+                  <input type="hidden" name="action" value="return" />
+                  <button type="submit" class="py-0 btn btn-link" aria-label="{{ "Return"|translate }}" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="{{ "Return"|translate }}">
+                    <i class="bi bi-arrow-counterclockwise fs-6 text-dark"></i>
+                  </button>
+                </form>
+                  {% else %}
+                <form method="post" action="{{ url_for("shop-list-item-purchase-submit", {"uid": shopUserId, "iid": item.item_id}) }}">
+                  <input type="hidden" name="action" value="purchase" />
+                  <button type="submit" class="py-0 btn btn-link" aria-label="{{ "Puchase"|translate }}" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="{{ "Puchase"|translate }}" {{ item.reserved_user_id is null or item.reserved_user_id === loggedUserId ? "" : " disabled" }}>
+                    <i class="bi bi-credit-card fs-6 text-{{ item.reserved_user_id is null ? "dark" : "secondary" }}"></i>
+                  </button>
+                </form>
+                  {% endif %}
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+          {% else %}
+          <tr>
+            <td colspan="5" class="text-center fst-italic">{{ "No items in list"|translate }}</td>
+          </tr>
+          {% endif %}
+        </tbody>
+      </table>
+      <a class="btn btn-primary mx-auto mb-3 mt-2" href="{{ url_for("shop-list-item-create-page", {"uid": shopUserId}) }}">
+        {{ "Add a new item"|translate }}
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}

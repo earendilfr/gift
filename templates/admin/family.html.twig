@@ -1,0 +1,52 @@
+{#
+ # Admin - Edit/Create Family page
+ #}
+
+{% extends "layout/layout.html.twig" %}
+
+{% block css %}
+  {{ parent() }}
+  {{ block("error_css") }}
+{% endblock %}
+
+{% block js %}
+  {{ parent() }}
+  {{ block("error_js") }}
+{% endblock %}
+
+{% block title %}Gift - Admin - Family {{ familyId ? "Edit" : "Create" }}{% endblock %}
+
+{% block content %}
+<section class="container" id="familyEdit">
+  <div class="row justify-content-center">
+    {% include "layout/message.html.twig" %}
+    <div class="col-md-12">
+      <div class="card m-3">
+        {% if preloadValues.family_id %}
+        <form class="card-body form-horizontal" method="post" action="{{ url_for("admin-family-edit-submit", {"fid": preloadValues.family_id}) }}">
+          <fieldset>
+            <legend class="border-bottom pb-2 text-center">{{ "Modify the family"|translate }}</legend>
+            <input type="hidden" id="family_id" name="family_id" value="{{ preloadValues.family_id }}" />
+        {% else %}
+        <form class="card-body form-horizontal" method="post" action="{{ url_for("admin-family-create-submit") }}">
+          <fieldset>
+            <legend class="border-bottom pb-2 text-center">{{ "Create a new family"|translate }}</legend>
+        {% endif %}
+            <div class="control-group row mb-3">
+              <label class="control-label col-sm-3" for="familyname">{{ "Family Name"|translate }}</label>
+              <div class="col-sm-9">
+                <input type="text" class="form-control{{ validation.familyname ? " border-danger" : "" }}" id="familyname" name="familyname" maxLength="50" value="{{ preloadValues.familyname }}" required />
+                {% if validation.familyname %}
+                <span class="help-inline text-danger">{{ validation.familyname|join(", ") }}</span>
+                {% endif %}
+              </div>
+            </div>
+            <button class="btn btn-primary" type="submit">{{ (preloadValues.family_id ? "Update" : "Create")|translate }}</button>
+            <a class="btn btn-secondary" href="{{ url_for("admin-families-page") }}">{{ "Cancel"|translate }}</a>
+          </fieldset>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

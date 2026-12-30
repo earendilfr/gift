@@ -1,0 +1,112 @@
+{#
+ # Item edit page
+ #}
+
+{% extends "layout/layout.html.twig" %}
+
+{% block css %}
+  {{ parent() }}
+  {{ block("error_css") }}
+{% endblock %}
+
+{% block js %}
+  {{ parent() }}
+  {{ block("error_js") }}
+{% endblock %}
+
+{% block title %}Gift - Item {{ itemId ? "Edit" : "Create" }}{% endblock %}
+
+{% block content %}
+<section class="container" id="itemEdit">
+  <div class="row justify-content-center">
+    {% include "layout/message.html.twig" %}
+    <div class="col-md-12">
+      <div class="card m-3">
+        {% if preloadValues.item_id %}
+        <form class="card-body form-horizontal" method="post" action="{{ url_for("shop-list-item-edit-submit",{"uid": shopUserId, "iid": preloadValues.item_id}) }}">
+          <fieldset>
+            <legend class="border-bottom pb-2 text-center">{{ "Edit the item"|translate }}</legend>
+            <input type="hidden" id="item_id" value="{{ preloadValues.item_id }}" />
+        {% else %}
+        <form class="card-body form-horizontal" method="post" action="{{ url_for("shop-list-item-create-submit",{"uid": shopUserId}) }}">
+          <fieldset>
+            <legend class="border-bottom pb-2 text-center">{{ "Create a new item"|translate }}</legend>
+        {% endif %}
+            <input type="hidden" name="user_id" value="{{ shopUserId }}" />
+            <input type="hidden" name="create_user_id" value="{{ loggedUserId }}" />
+            <div class="control-group row mb-3">
+              <label class="control-label col-sm-3" for="description">{{ "Description"|translate }}</label>
+              <div class="col-sm-9">
+                <input type="text" class="form-control{{ validation.description ? " border-danger" : "" }}" id="description" name="description" maxLength="255" value="{{ preloadValues.description }}" required />
+                {% if validation.description %}
+                <span class="help-inline text-danger">{{ validation.description|join(", ") }}</span>
+                {% endif %}
+              </div>
+            </div>
+            <div class="control-group row mb-3">
+              <label class="control-label col-sm-3" for="category">{{ "Category"|translate }}</label>
+              <div class="col-sm-9">
+                <select id="category_id" name="category_id" class="form-select {{ validation.category ? " border-danger" : "" }}">
+                  <option class="fst-italic"{{ preloadValues.category_id|default(0) === 0 ? " selected" : "" }}>{{ "Please select"|translate }}</option>
+                  {% for category in categories %}
+                  <option value="{{ category.category_id }}" {{ preloadValues.category_id|default(0) === category.category_id ? " selected" : "" }}>{{ category.categoryname }}</option>
+                  {% endfor %}
+                </select>
+                {% if validation.category %}
+                <span class="help-inline text-danger">{{ validation.category|join(", ") }}</span>
+                {% endif %}
+              </div>
+            </div>
+            <div class="control-group row mb-3">
+              <label class="control-label col-sm-3" for="price">{{ "Price"|translate }} {{ preloadValues.price }}</label>
+              <div class="col-sm-9">
+                <input type="number" class="form-control{{ validation.price ? " border-danger" : "" }}" id="price" name="price" min="0.00" max="1000000.00" step="0.01" value="{{ preloadValues.price|default(0) }}" />
+                {% if validation.price %}
+                <span class="help-inline text-danger">{{ validation.price|join(", ") }}</span>
+                {% endif %}
+              </div>
+            </div>
+            <div class="control-group row mb-3">
+              <label class="control-label col-sm-3" for="store">{{ "Store/Location"|translate }}</label>
+              <div class="col-sm-9">
+                <input type="text" class="form-control{{ validation.store ? " border-danger" : ""}}" id="store" name="store" maxLength="255" value="{{ preloadValues.store }}" />
+                {% if validation.store %}
+                <span class="help-inline text-danger">{{ validation.store|join(", ") }}</span>
+                {% endif %}
+              </div>
+            </div>
+            <div class="control-group row mb-3">
+              <label class="control-label col-sm-3" for="url">{{ "URL (optional)"|translate }}</label>
+              <div class="col-sm-9">
+                <input type="text" class="form-control{{ validation.url ? " border-danger" : "" }}" id="url" name="url" maxLength="255" value="{{ preloadValues.url }}" />
+                {% if validation.url %}
+                <span class="help-inline text-danger">{{ validation.url|join(", ") }}</span>
+                {% endif %}
+              </div>
+            </div>
+            <div class="control-group row mb-3">
+              <label class="control-label col-sm-3" for="image_filename">{{ "Image (optional)"|translate }}</label>
+              <div class="col-sm-9">
+                <input type="file" class="form-control{{ validation.image_filename ? " border-danger" : "" }}" id="image_filename" name="image_filename" maxLength="255" value="{{ preloadValues.image_filename }}" />
+                {% if validation.image_filename %}
+                <span class="help-inline text-danger">{{ validation.image_filename|join(", ") }}</span>
+                {% endif %}
+              </div>
+            </div>
+            <div class="control-group row mb-3">
+              <label class="control-label col-sm-3" for="comment">{{ "Comment"|translate }}</label>
+              <div class="col-sm-9">
+                <textarea class="form-control" id="comment" name="comment">{{ preloadValues.comment }}</textarea>
+              </div>
+            </div>
+            <div class="col-12 mt-3">
+              <button class="btn btn-primary" type="submit">{{ (preloadValues.item_id ? "Update" : "Add")|translate }}</button>
+              <a class="btn btn-secondary" href="{{ shopUserId !== loggedUserId ? url_for("shop-list-page",{"uid": shopUserId}) : url_for("home-page") }}">{{ "Cancel"|translate }}</a>
+            </div>
+          </fieldset>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

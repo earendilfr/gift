@@ -1,0 +1,76 @@
+{#
+ # Page to request a new account
+ #}
+
+{% extends "layout/layout.html.twig" %}
+
+{% block css %}
+  {{ parent() }}
+  {{ block("error_css") }}
+{% endblock %}
+
+{% block js %}
+  {{ parent() }}
+  {{ block("error_js") }}
+{% endblock %}
+
+{% block title %}Gift Request account{% endblock %}
+
+{% block content %}
+<section id="new-account" class="container" style="padding-top: 30px;">
+  <div class="row justify-content-center">
+    {% include "layout/message.html.twig" %}
+    <div class="col-md-12">
+      <div class="card m-3">
+        <form name="newaccountform" id="newaccountform" method="post" action="{{ url_for("login-register-page") }}" class="card-body form-horizontal">
+          <fieldset>
+            <legend class="border-bottom pb-2 text-center">{{ "Request a new account"|translate }}</legend>
+            <div class="control-group row mb-3">
+              <label class="control-label col-sm-3" for="username">{{ "Username"|translate }}</label>
+              <div class="col-sm-9">
+                <input id="username" name="username" type="text" maxlength="50" class="form-control{{ validation.username ? " border-danger" : "" }}" placeholder="username" value="{{ preloadValues.username }}" required />
+                {% if validation.username %}
+                <span class="help-inline text-danger">{{ validation.username|join(", ") }}</span>
+                {% endif %}
+              </div>
+            </div>
+            <div class="control-group row mb-3">
+              <label class="control-label col-sm-3" for="fullname">{{ "Full Name"|translate }}</label>
+              <div class="col-sm-9">
+                <input id="fullname" name="fullname" type="text" maxlength="100" class="form-control{{ validation.fullname ? " border-danger" : "" }}" placeholder="fullname" value="{{ preloadValues.fullname }}" required />
+                {% if validation.fullname %}
+                <span class="help-inline text-danger">{{ validation.fullname|join(", ") }}</span>
+                {% endif %}
+              </div>
+            </div>
+            <div class="control-group row mb-3">
+              <label class="control-label col-sm-3" for="email">{{ "Email"|translate }}</label>
+              <div class="col-sm-9">
+                <input id="email" name="email" type="text" maxlength="255" class="form-control{{ validation.email ? " border-danger" : "" }}" placeholder="email" value="{{ preloadValues.email }}" required />
+                {% if validation.email %}
+                <span class="help-inline text-danger">{{ validation.email|join(", ") }}</span>
+                {% endif %}
+              </div>
+            </div>
+            <div class="control-group row mb-3">
+              <label class="control-label col-sm-3" for="families">{{ "Families"|translate }}</label>
+              <div class="col-sm-9">
+                <select id="families" name="families[]" class="form-select{{ validation.families ? " border-danger" : "" }}" multiple>
+                  {% for family in families %}
+                  <option value="{{ family.family_id }}"{{ family.family_id in preloadValues.families ? " selected" : "" }}>{{ family.familyname }}</option>
+                  {% endfor %}
+                </select>
+                {% if validation.email %}
+                <span class="help-inline text-danger">{{ validation.families|join(", ") }}</span>
+                {% endif %}
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary">{{ "Request"|translate }}</button>
+            <a class="btn btn-secondary" href="{{ url_for("login-page") }}">{{ "Cancel"|translate }}</a>
+          </fieldset>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

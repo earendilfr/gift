@@ -1,0 +1,96 @@
+<?php
+
+namespace App\Application\Admin\Families\Submit;
+
+use Cake\Database\Connection;
+use Odan\Session\SessionInterface;
+use Odan\Session\SessionManagerInterface;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
+use Psr\Log\LoggerInterface;
+
+use App\Database\Entity\Family;
+use App\Database\Service\AdminFamiliesDatabaseService;
+use App\Module\Exception\GenericException;
+use App\Module\Responder\RedirectHandler;
+use App\Module\Responder\TemplateRenderer;
+
+final readonly class AdminFamilyMemberReject
+{
+    public function __construct (
+        private readonly RedirectHandler $redirectHandler,
+        private readonly TemplateRenderer $templateRenderer,
+        private readonly LoggerInterface $logger,
+        private readonly SessionManagerInterface $sessionManager,
+        private readonly SessionInterface $session,
+        private readonly Connection $connection,
+        private readonly AdminFamiliesDatabaseService $db,
+    ) {
+    }
+
+    public function __invoke (
+        ServerRequestInterface $request,
+        ResponseInterface $response,
+        array $args = [],
+    ): ResponseInterface {
+        $submitValues = array_map("trim", (array)$request->getParsedBody());
+        $queryParams = array_map("trim",$request->getQueryParams());
+        $familyId = $args["fid"];
+        $userId = $args["uid"];
+
+        try {
+            $family = $this->db->findFamilyById($familyId);
+            $user = $this->db->findUserById($userId);
+            if (!$family->family_id) {
+                throw new GenericException(__("No family with this id %d", $familyId));
+            } elseif (!$user->user_id) {
+                throw new GenericException(__("No User with this id %d", $userId));
+            }
+
+            $this->connection->begin();
+            $this->db->deleteUserInFamily($user,$family);
+            $this->connection->commit();
+            $msg = __("User %s has been rejected from family %s", $user->username, $family->familyname);
+            $this->logger->notice($msg);
+            $this->session->setValues([
+                "formLevel" => "info",
+                "formMessage" => $msg,
+            ]);
+
+            return $this->redirectHandler
+                        ->redirectToRouteName(
+                            $response,
+                            "admin-family-members-page",
+                            ["id" => $familyId],
+                        );
+        } catch (ValidationException $ve) {
+            $this->connection->rollback();
+            return $this->templateRenderer->renderOnValidationError(
+                $response,
+                "admin/family.members.html.twig",
+                $ve,
+                [
+                    "queryParams" => $queryParams,
+                    "preloadValues" => $submitValues,
+                ],
+            );
+        } catch (GenericException $ex) {
+            $this->connection->rollback();
+            $this->logger->error($ex->getMessage());
+            $this->session->setValues([
+                "formLevel" => "error",
+                "formMessage" => $ex->getMessage(),
+            ]);
+            return $this->templateRenderer->render(
+                $response->withStatus(417),
+                "admin/family.members.html.twig",
+                [
+                    "queryParams" => $queryParams,
+                    "preloadValues" => array_filter($submitValues),
+                ],
+            );
+        } finally {
+            $this->connection->rollback();
+        }
+    }
+}

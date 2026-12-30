@@ -1,0 +1,100 @@
+{% extends "layout/layout.html.twig" %}
+
+{% block css %}
+  {{ parent() }}
+  {{ block("error_css") }}
+{% endblock %}
+
+{% block js %}
+  {{ parent() }}
+  {{ block("error_js") }}
+{% endblock %}
+
+{% block title %} Gist - Admin - Family members{% endblock %}
+
+{% block content %}
+<section class="container" id="members">
+  <div class="row justify-content-center">
+    {% include "layout/message.html.twig" %}
+    <div class="col-md-12">
+      <div class="row m-3">
+        <div class="col-md-3">
+          <a class="btn btn-outline-dark" href="{{ url_for("admin-families-page") }}">
+            {{ "Previous"|translate }}
+          </a>
+        </div>
+      </div>
+      <div class="row bg-body-tertiary border rounded m-2">
+        <div class="col-m-12">
+        <table class="table table-bordered table-striped table-hover my-2">
+          <thead>
+            <tr>
+              <th>{{ "Fullname (username)"|translate }}</th>
+              <th>{{ "Email"|translate }}</th>
+              <th>{{ "Approved?"|translate }}</th>
+              <th>&nbsp;</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for user in members %}
+            <tr>
+              <td>{{ user.fullname }} ({{ user.username }})</td>
+              <td>{{ user.email }}</td>
+              <td><i class="bi fs-6 {{ user.approved ? "bi-check-circle-fill text-success" : "bi-x-circle-fill text-danger" }}"</td>
+              <td>
+                <div class="d-flex justify-content-end">
+                  {{ url_for("admin-family-member-delete-submit", { "fid": familyId, "uid": user.user_id })|btndelete(user.fullname, not user.approved) }}
+                  <form form method="post" action="{{ url_for("admin-family-member-delete-submit", { "fid": familyId, "uid": user.user_id }) }}">
+                    <button type="submit" class="py-0 btn btn-link" {{ (not user.approved) ? "disabled" : "" }}>
+                      <i class="bi bi-trash fs-6 text-primary"></i>
+                    </button>
+                  </form>
+                  <form method="post" action="{{ url_for("admin-family-member-approve-submit", { "fid": familyId, "uid": user.user_id }) }}">
+                    <button type="submit" class="py-0 btn btn-link" {{ user.approved ? "disabled" : "" }}>
+                      <i class="bi bi-check-circle fs-6 text-{{ user.approved ? "secondary" : "success" }}"></i>
+                    </button>
+                  </form>
+                  <form method="post" action="{{ url_for("admin-family-member-reject-submit", { "fid": familyId, "uid": user.user_id }) }}">
+                    <button type="submit" class="py-0 btn btn-link" {{ user.approved ? "disabled" : "" }}>
+                      <i class="bi bi-x-circle fs-6 text-{{ user.approved ? "secondary" : "danger" }}"></i>
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        </div>
+      </div>
+      <div class="row bg-body-tertiary border rounded m-2">
+        <div class="col-md-12">
+        <form method="post" action="{{ url_for("admin-family-members-add-submit", { "fid": familyId }) }}" class="card-body form-horizontal">
+          <fieldset>
+            <legend class="border-bottom pb-2 text-center">{{ "Add users to this family"|translate }}</legend>
+            <div class="control-group row mb-3">
+              <label class="control-label col-sm-3" for="members">{{ "New members"|translate }}</label>
+              <div class="col-sm-9">
+                <select id="members" name="members[]" class="form-select{{ validation.families ? " border-danger" : "" }}" multiple>
+                  {% for user in users %}
+                  <option value="{{ user.user_id }}">{{ user.fullname|default(user.username) }}({{ user.email }})</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+            <div class="row mb-3">
+              <div class="col-md-3">
+              <button type="submit" class="btn btn-primary">{{ "Add"|translate }}</button>
+              <a class="btn btn-secondary" href="{{ url_for("admin-family-members-page", { "fid": familyId }) }}">
+                {{ "Cancel"|translate }}
+              </a>
+              </div>
+            </div>
+          </fieldset>
+        </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,168 @@
+{#
+ # Home page
+ #}
+
+{% extends "layout/layout.html.twig" %}
+
+{% block css %}
+  {{ parent() }}
+  {{ block("error_css") }}
+{% endblock %}
+
+{% block js %}
+  {{ parent() }}
+  {{ block("error_js") }}
+{% endblock %}
+
+{% block title %}Gift - Home{% endblock %}
+
+{% block content %}
+<section id="home" class="container">
+  {% include "layout/message.html.twig" %}
+  <div class="row bg-body-tertiary border rounded m-2">
+    <div class="col-m-12">
+      <p class="h2 m-3">{{ "My Items"|translate }}</p>
+      <table class="table table-bordered table-striped table-hover my-2">
+        <thead>
+          <tr>
+            <th>{{ "Description"|translate }}</th>
+            <th>{{ "Category"|translate }}</th>
+            <th>{{ "Price"|translate }}</th>
+            <th>&nbsp;</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if myitems|length > 0 %}
+          {% for item in myitems %}
+          <tr>
+            <td>
+              {{ item.description }}
+              <i class="bi bi-chat-left-dots-fill fs-6 text-secondary" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-title="{{ item.comment }}"></i>
+              {% if item.url %}
+              <a class="icon-link" href="{{ item.url }}">
+                <i class="bi bi-link-45deg fs-6 text-secondary"></i>
+              </a>
+              {% endif %}
+              {% if item.image_filename %}
+              <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#imageModal" data-bs-whatever="{{ item.image_filename }}">
+                <i class="bi bi-image fs-6 text-secondary"></i>
+              </button>
+              {% endif %}
+            </td>
+            <td>{{ item.category }}</td>
+            <td>{{ item.price|default("-") }}</td>
+            <td align="right">
+              <div class="d-flex justify-content-end">
+                {{ url_for("shop-list-item-edit-page", {"uid": loggedUserId, "iid": item.item_id})|btnedit }}
+                {{ url_for("shop-list-item-delete-submit", {"uid": loggedUserId, "iid": item.item_id})|btndelete(item.description|html) }}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+          {% else %}
+          <tr>
+            <td colspan="4" class="text-center fst-italic">{{ "No items in list"|translate }}</td>
+          </tr>
+          {% endif %}
+        </tbody>
+      </table>
+      <a class="btn btn-primary mx-auto mb-3 mt-2" href="{{ url_for("shop-list-item-create-page", {"uid": loggedUserId}) }}">
+        {{ "Add a new item"|translate }}
+      </a>
+    </div>
+  </div>
+  <div class="row m-2">
+    <div class="col-7 me-2 bg-body-tertiary border rounded">
+      <p class="h3 m-3">{{ "People I'm shopping for"|translate }}</p>
+      <table class="table table-bordered table-striped table-hover my-2">
+        <thead>
+          <tr>
+            <th>{{ "Name"|translate }}</th>
+            <th>{{ "Last Updated"|translate }}</th>
+            <th>{{ "# Items"|translate }}</th>
+            <th>&nbsp;</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if shopUsers|length > 0 %}
+          {% for user in shopUsers %}
+          <tr>
+            <td>
+              <a class="py-0 btn btn-link link-underline link-underline-opacity-0" href="{{ url_for("shop-list-page", { "uid": user.user_id }) }}">
+                {{ user.fullname }}
+              </a>
+            </td>
+            <td>{{ user.last_updated }}</td>
+            <td>{{ user.items }}</td>
+            <td class="d-flex justify-content-end" align="right" nowrap>
+              <a class="py-0 btn btn-link" href="{{ url_for("shop-list-page", { "uid": user.user_id }) }}" aria-label="{{ "List of items for user %s"|translate(user.fullname) }}" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="{{ "List of items for user %s"|translate(user.fullname) }}">
+                <i class="bi bi-shop fs-6 text-dark"></i>
+              </a>
+              {% if user.subscribed %}
+              <form method="post" action="{{ url_for("shop-unsubscribe-submit", { "uid": user.user_id }) }}">
+                <input type="hidden" name="action" value="unsubscribe" />
+                <button type="submit" class="py-0 btn btn-link" aria-label="{{ "Unsubscribe"|translate }}" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="{{ "Unsubscribe"|translate }}">
+                  <i class="bi bi-bell-slash fs-6 text-dark"></i>
+                </button>
+              </form>
+              {% else %}
+              <form method="post" action="{{ url_for("shop-subscribe-submit", { "uid": user.user_id }) }}">
+                <input type="hidden" name="action" value="subscribe" />
+                <button type="submit" class="py-0 btn btn-link" aria-label="{{ "Subscribe"|translate }}" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="{{ "Subscribe"|translate }}">
+                  <i class="bi bi-bell fs-6 text-dark"></i>
+                </button>
+              </form>
+              {% endif %}
+              <form method="post" action="{{ url_for("shop-unregister-submit", { "uid": user.user_id }) }}">
+                <input type="hidden" name="action" value="unregister" />
+                <button type="submit" class="py-0 btn btn-link" aria-label="{{ "Unregister"|translate }}" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="{{ "Unregister"|translate }}">
+                  <i class="bi bi-person-dash fs-6 text-dark"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+          {% else %}
+          <tr>
+            <td colspan="4" class="text-center fst-italic">{{ "No people I'm shopping for..."|translate }}</td>
+          </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+    <div class="col bg-body-tertiary border rounded">
+      <p class="h3 m-3">{{ "People I'm not shopping for"|translate }}</p>
+      <table class="table table-bordered table-striped table-hover my-2">
+        <thead>
+          <tr>
+            <th>{{ "Name"|translate }}</th>
+            <th>&nbsp;</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if noShopUsers|length > 0 %}
+          {% for user in noShopUsers %}
+          <tr>
+            <td>{{ user.fullname }}</td>
+            <td class="d-flex justify-content-end" align="right" nowrap>
+              <form method="post" action="{{ url_for("shop-register-submit", { "uid": user.user_id }) }}">
+                <input type="hidden" name="action" value="register" />
+                <button type="submit" class="py-0 btn btn-link" aria-label="{{ "Register"|translate }}" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="{{ "Register"|translate }}">
+                  <i class="bi bi-person-add fs-6 text-dark"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+          {% else %}
+          <tr>
+            <td colspan="2" class="text-center fst-italic">{{ "No people I'm not shopping for..."|translate }}</td>
+          </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% include "layout/modalImage.html.twig" %}
+</section>
+{% endblock %}

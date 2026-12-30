@@ -1,0 +1,83 @@
+{#
+ # Admin - List users page
+ #}
+
+{% extends "layout/layout.html.twig" %}
+
+{% block css %}
+  {{ parent() }}
+  {{ block("error_css") }}
+{% endblock %}
+
+{% block js %}
+  {{ parent() }}
+  {{ block("error_js") }}
+{% endblock %}
+
+{% block title %}Gift - Admin - Users{% endblock %}
+
+{% block content %}
+<section class="container" id="usersList">
+  {% include "layout/message.html.twig" %}
+  <div class="row bg-body-tertiary border rounded m-2">
+    <div class="col-m-12">
+      <table class="table table-bordered table-striped table-hover my-2">
+        <thead>
+          <tr>
+            <th>{{ "Username"|translate }}</th>
+            <th>{{ "Fullname"|translate }}</th>
+            <th>{{ "Comment"|translate }}</th>
+            <th>{{ "E-mail"|translate }}</th>
+            <th>{{ "Approved?"|translate }}</th>
+            <th>{{ "Admin?"|translate }}</th>
+            <th>&nbsp;</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for user in users%}
+          <tr>
+            <td>{{ user.username }}</td>
+            <td>{{ user.fullname }}</td>
+            <td>{{ user.comment }}</td>
+            <td>{{ user.email }}</td>
+            <td><i class="bi fs-6 {{ user.approved ? "bi-check-circle-fill text-success" : "bi-x-circle-fill text-danger" }}"></i></td>
+            <td><i class="bi fs-6 {{ user.admin ? "bi-check-circle-fill text-success" : "bi-x-circle-fill text-danger" }}"></i></td>
+            <td align="right">
+              <div class="d-flex justify-content-end">
+                {{ url_for("admin-user-edit-page", { "uid": user.user_id })|btnedit }}
+                {{ url_for("admin-user-delete-submit", { "uid": user.user_id })|btndelete(user.fullname|html) }}
+                <form method="post" action="{{ url_for("admin-user-reset-submit", { "uid": user.user_id }) }}">
+                  <input type="hidden" name="action" value="resetPassword" />
+                  <button type="submit" class="py-0 btn btn-link" aria-label="{{ "Reset Password"|translate }}" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="{{ "Reset Password"|translate }}" {{ (user.approved and user.email) ? "" : "disabled" }}>
+                    <i class="bi bi-key fs-6 text-{{ (user.approved and user.email) ? "dark" : "secondary" }}"></i>
+                  </button>
+                </form>
+                <form method="post" action="{{ url_for("admin-user-approve-submit", { "uid": user.user_id }) }}">
+                  <input type="hidden" name="action" value="approve" />
+                  <button type="submit" class="py-0 btn btn-link" aria-label="{{ "Approve"|translate }}" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="{{ "Approve"|translate }}" {{ user.approved ? "disabled" : "" }}>
+                    <i class="bi bi-check-circle fs-6 text-{{ user.approved ? "secondary" : "success" }}"></i>
+                  </button>
+                </form>
+                <form method="post" action="{{ url_for("admin-user-reject-submit", { "uid": user.user_id }) }}">
+                  <input type="hidden" name="action" value="reject" />
+                  <button type="submit" class="py-0 btn btn-link" aria-label="{{ "Reject"|translate }}" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="{{ "Reject"|translate }}" {{ user.approved ? "disabled" : "" }}>
+                    <i class="bi bi-x-circle fs-6 text-{{ user.approved ? "secondary" : "danger" }}"></i>
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="row m-3">
+    <div class="col-md-3">
+      <a class="btn btn-primary mx-auto" href="{{ url_for("admin-user-create-page") }}">
+        {{ "Create an user"|translate }}
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}

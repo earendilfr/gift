@@ -1,0 +1,60 @@
+{#
+ # Admin - List families page
+ #}
+
+{% extends "layout/layout.html.twig" %}
+
+{% block css %}
+  {{ parent() }}
+  {{ block("error_css") }}
+{% endblock %}
+
+{% block js %}
+  {{ parent() }}
+  {{ block("error_js") }}
+{% endblock %}
+
+{% block title %}Gift - Admin - Families{% endblock %}
+
+{% block content %}
+<section class="container" id="familiesList">
+  {% include "layout/message.html.twig" %}
+  <div class="row bg-body-tertiary border rounded m-2">
+    <div class="col-m-12">
+      <table class="table table-bordered table-striped table-hover my-2">
+        <thead>
+          <tr>
+            <th>{{ "Family"|translate }}</th>
+            <th>{{ "# Members"|translate }}</th>
+            <th>&nbsp;</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for family in families %}
+          <tr>
+            <td>{{ family.familyname }}</td>
+            <td>{{ family.members }}</td>
+            <td align="right">
+              <div class="d-flex justify-content-end">
+                {{ url_for("admin-family-edit-page", {"fid": family.family_id})|btnedit }}
+                {{ url_for("admin-family-delete-submit", {"fid": family.family_id})|btndelete }}
+                <a class="py-0 btn btn-link" href="{{ url_for("admin-family-members-page", {"fid": family.family_id}) }}" aria-label="{{ "Manage family members"|translate }}" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="{{ "Manage family members"|translate }}">
+                  <i class="bi bi-list-check fs-6 text-dark"></i>
+                </a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="row m-3">
+    <div class="coll-md-3">
+    <a class="btn btn-primary mx-auto" href="{{ url_for("admin-family-create-page") }}">
+      {{ "Create a family"|translate }}
+    </a>
+    </div>
+  </div>
+</section>
+{% endblock %}

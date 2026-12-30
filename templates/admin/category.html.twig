@@ -1,0 +1,54 @@
+{#
+ # Admin - Edit/Create Category Page
+ #}
+
+{% extends "layout/layout.html.twig" %}
+
+{% block css %}
+  {{ parent() }}
+  {{ block("error_css") }}
+{% endblock %}
+
+{% block js %}
+  {{ parent() }}
+  {{ block("error_js") }}
+{% endblock %}
+
+{% block title %}Gift - Admin - Category {{ categoryId ? "Edit" : "Create" }}{% endblock %}
+
+{% block content %}
+<section class="container" id="categoryEdit">
+  <div class="row justify-content-center">
+    {% include "layout/message.html.twig" %}
+    <div class="col-md-12">
+      <div class="card m-3">
+        {% if preloadValues.category_id %}
+        <form class="card-body form-horizontal" method="post" action="{{ url_for("admin-category-edit-submit", {"cid": preloadValues.category_id}) }}">
+          <fieldset>
+            <legend class="border-bottom pb-2 text-center">{{ "Modify the category"|translate }}</legend>
+            <input type="hidden" id="category_id" name="category_id" value="{{ preloadValues.category_id }}" />
+        {% else %}
+        <form class="card-body form-horizontal" method="post" action="{{ url_for("admin-category-create-submit") }}">
+          <fieldset>
+            <legend class="border-bottom pb-2 text-center">{{ "Create a new category"|translate }}</legend>
+        {% endif %}
+            <div class="control-group row mb-3">
+              <label class="control-label col-sm-3" for="categoryname">{{ "Category Name"|translate }}</label>
+              <div class="col-sm-9">
+                <input type="text" class="form-control{{ validation.categoryname ? "border-danger" : "" }}" id="categoryname" name="categoryname" maxLength="50" value="{{ preloadValues.categoryname }}" required />
+                {% if validation.categoryname %}
+                <span class="help-inline text-danger">{{ validation.categoryname|join(", ") }}</span>
+                {% endif %}
+              </div>
+            </div>
+            <button class="btn btn-primary" type="submit">
+              {{ (preloadValues.category_id ? "Update" : "Create")|translate }}
+            </button>
+            <a class="btn btn-secondary" href="{{ url_for("admin-categories-page") }}">{{ "Cancel"|translate }}</a>
+          </fieldset>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

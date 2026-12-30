@@ -1,0 +1,75 @@
+{#
+ # Admin - List users page
+ #}
+
+{% extends "layout/layout.html.twig" %}
+
+{% block css %}
+  {{ parent() }}
+  {{ block("error_css") }}
+{% endblock %}
+
+{% block js %}
+  {{ parent() }}
+  {{ block("error_js") }}
+{% endblock %}
+
+{% block title %}Gift - Admin - User {{ userId ? "Edit" : "Create" }}{% endblock %}
+
+{% block content %}
+<section class="container" id="usersList">
+  <div class="row bg-body-tertiary border rounded m-2">
+    {% include "layout/message.html.twig" %}
+    {% if preloadValues.user_id %}
+    <form class="form-horizontal" method="post" action="{{ url_for("admin-user-edit-submit", {"uid" : preloadValues.user_id}) }}">
+      <fieldset>
+        <legend class="border-bottom">{{ "Modify the user"|translate }}</legend>
+        <input type="hidden" id="user_id" name="user_id" value="{{ preloadValues.user_id }}" />
+    {% else %}
+    <form class="form-horizontal" method="post" action="{{ url_for("admin-user-create-submit") }}">
+      <fieldset>
+        <legend class="border-bottom">{{ "Create a new user"|translate }}</legend>
+    {% endif %}
+        <div class="input-group row mb-3">
+          <label for="username" class="col-sm-2 col-form-label">{{ "Username"|translate }}</label>
+          <input type="text" class="col-sm-10 form-control{{ validation.username ? " border-danger" : "" }}" id="username" name="username" minlength="3" maxlength="50" value="{{ preloadValues.username }}" required />
+          {% if validation.username %}
+          <span class="help-inline text-danger">{{ validation.username|join(", ") }}</span>
+          {% endif %}
+        </div>
+        <div class="input-group row mb-3">
+          <label for="fullname" class="col-sm-2 col-form-label">{{ "Fullname"|translate }}</label>
+          <input type="text" class="col-sm-10 form-control{{ validation.fullname ? " border-danger" : "" }}" id="fullname" name="fullname" maxlength="100" value="{{ preloadValues.fullname }}" />
+          {% if validation.fullname %}
+          <span class="col-sm-2">&nbsp;</span>
+          <span class="help-inline text-danger">{{ validation.fullname|join(", ") }}</span>
+          {% endif %}
+        </div>
+        <div class="input-group row mb-3">
+          <label for="email" class="col-sm-2 col-form-label">{{ "E-mail"|translate }}</label>
+          <input type="text" class="col-sm-10 form-control{{ validation.email ? " border-danger" : "" }}" id="email", name="email", maxlength="255" value="{{ preloadValues.email }}" />
+          {% if validation.email %}
+          <span class="help-inline text-danger">{{ validation.email|join(", ") }}</span>
+          {% endif %}
+        </div>
+        <div class="input-group row mb-3">
+          <label for="flags" class="col-sm-2 col-form-label">{{ "Flags"|translate }}</label>
+          <div id="flags" class="col-sm-10">
+            <input type="hidden" id="approved", name="approved" value="1" />
+            <input type="hidden" id="admin" name="admin" value="0" />
+            <input type="hidden" id="notification" name="notification" value="0" />
+            <input class="form-check-input" type="checkbox" id="admin" name="admin" {{ preloadValues.admin ? "checked" : "" }} value="1" />
+              {{ "Administrator"|translate }}
+            <input class="form-check-input" type="checkbox" id="notification" name="notification" {{ preloadValues.notification ? "checked": "" }} value="1" />
+              {{ "Notification"|translate }}
+          </div>
+        </div>
+        <div class="col-12 mt-3">
+          <button class="btn btn-primary" type="submit">{{ (preloadValues.user_id ? "Update" : "Add")|translate }}</button>
+          <a class="btn btn-secondary" href="{{ url_for("admin-users-page") }}">{{ "Cancel"| translate }}</a>
+        </div>
+      </fieldset>
+    </form>
+  </div>
+</section>
+{% endblock %}

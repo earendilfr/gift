@@ -1,0 +1,64 @@
+{#
+ # Admin - List global events page
+ #}
+
+{% extends "layout/layout.html.twig" %}
+
+{% block css %}
+  {{ parent() }}
+  {{ block("error_css") }}
+{% endblock %}
+
+{% block js %}
+  {{ parent() }}
+  {{ block("error_js") }}
+{% endblock %}
+
+{% block title %} Gift - Admin - Global Events {% endblock %}
+
+{% block content %}
+<section class="container" id="globalEventsList">
+  {% include "layout/message.html.twig" %}
+  <div class="row bg-body-tertiary border rounded m-2">
+    <div class="col-m-12">
+      <table class="table table-bordered table-striped table-hover my-2">
+        <thead>
+          <tr>
+            <th>{{ "Description"|translate }}</th>
+            <th>{{ "Date"|translate }}</th>
+            <th>{{ "Recurring"|translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for event in globalEvents %}
+          <tr>
+            <td>{{ event.description }}</td>
+            <td>{{ event.event_date }}</td>
+            <td><i class="bi fs-6 {{ event.recurring ? "bi-check-circle-fill text-success" : "bi-x-circle-fill text-danger" }}"></i></td>
+            <td align="right">
+              <div class="d-flex justify-content-end">
+                <a class="py-0 btn btn-link" href="{{ url_for("admin-global-event-edit-page", {"eid": event.event_id}) }}">
+                  <i class="bi bi-pencil-square fs-6 text-warning"></i>
+                </a>
+                <form method="post" action="{{ url_for("admin-global-event-delete-submit", {"eid": event.event_id}) }}">
+                  <button type="submit" class="py-0 btn btn-link" onclick="return confirm({{ 'Are you sure you want delete the event #{event.description} ?'|translate }})">
+                    <i class="bi bi-trash fs-6 text-danger"></i>
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="row m-3">
+    <div class="coll-md-3">
+      <a class="btn btn-primary mx-auto" href="{{ url_for("admin-global-event-create-page") }}">
+        {{ "Create a global event"|translate }}
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}

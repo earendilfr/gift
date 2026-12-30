@@ -1,0 +1,52 @@
+{#
+ # Error page
+ #}
+
+{% extends "layout/layout.html.twig" %}
+
+{% block css %}
+  {{ parent() }}
+  {{ block("error_css") }}
+{% endblock %}
+
+{% block js %}
+  {{ parent() }}
+  {{ block("error_js") }}
+{% endblock %}
+
+{% block title %}Gift - Error page{% endblock %}
+
+{% block content %}
+<section id="error-inner-section" class="container">
+  <h1 class="mb-2" id="error-status-code">{{ statusCode|html }}</h1>
+  <section id="error-description-section">
+    {% if statusCode === 400 %}
+      {% set title = "The request is invalid" %}
+      {% set message = "There is something wrong with the request syntax.. Please report the issue!" %}
+    {% elseif statusCode === 403 %}
+      {% set title = "Access forbidden" %}
+      {% set message = "You are not allowed to access this page. Please report the issue if you think this is an error." %}
+    {% elseif statusCode === 404 %}
+      {% set title = "Page not found" %}
+      {% set message = "Looks like you've ventured into uncharted territory. Please report the issue!" %}
+    {% elseif statuccode === 417 %}
+      {% set title = "Erreur in processus" %}
+      {% set message = "The request is not valide.<br />Please try again and report the issue if the problem persists." %}
+    {% elseif statusCode === 422 %}
+      {% set title = "Validation failed." %}
+      {% set message = "The server could not interpret the data it received. Please try again with valid data and report the issue if it persists." %}
+    {% elseif statusCode === 500 %}
+      {% set title = "Internal Server Error." %}
+      {% set message = "It\'s not your fault! The server has an internal error. <br> Please try again and report the issue if the problem persists." %}
+    {% else %}
+      {% set title = "An error occurred." %}
+      {% set message = "While it\'s unfortunate that an error exists, the silver lining is that it can be rectified!<br>Please try again and then contact us." %}
+    {% endif %}
+    <h2 id="error-reason-phrase">OOPS! {{ title }}</h2>
+    <p id="error-message">{{ message }}</p>
+    {% if exceptionMessage !== null %}
+    <p id="server-message">Server message: {{ exceptionMessage|html }}</p>
+    {% endif %}
+  </section>
+</section>
+{% endblock %}

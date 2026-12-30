@@ -1,0 +1,30 @@
+{#
+ # Error message display
+ #}
+{% if formMessage|length > 0 %}
+{%   if formLevel === "error" %}
+<div class="row bg-body-tertiary border rounded m-2">
+  <div class="col-md-12">
+    <div class="alert alert-danger my-3" role="alert">
+      <i class="bi bi-exclamation-triangle me-3"></i>{{ formMessage|html }}
+    </div>
+  </div>
+</div>
+{%   elseif formLevel === "warning" %}
+<div class="row bg-body-tertiary border rounded m-2">
+  <div class="col-md-12">
+    <div class="alert alert-warning my-3" role="alert">
+      <i class="bi bi-exclamation-diamond me-3"></i>{{ formMessage|html }}
+    </div>
+  </div>
+</div>
+{%   elseif formLevel === "info" %}
+<div class="row bg-body-tertiary border rounded m-2">
+  <div class="col-md-12">
+    <div class="alert alert-info my-3" role="alert">
+      <i class="bi bi-exclamation-square me-3"></i>{{ formMessage|html }}
+    </div>
+  </div>
+</div>
+{%   endif %}
+{% endif %}

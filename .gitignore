@@ -1,0 +1,10 @@
+# ignore files added to these directories
+log/*
+tmp/*
+config/*
+
+# composer-related
+composer.phar
+composer.lock
+vendor
+
