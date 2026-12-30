@@ -54,7 +54,7 @@ CREATE TABLE users (
 INSERT INTO 
     users(username, password, approved, admin)
 VALUES
-    ('admin', '$argon2id$v=19$m=4096,t=3,p=1$b29waTBJZWo$7GkhwtPfs+efGLMgjAHUDfJopFJWya34556jnVeg/us', true, true);
+    ('admin', '$argon2id$v=19$m=65536,t=4,p=1$bUZZU2pSZmxKZWNrVWdyRQ$bQEOhc9f/yHRiN0JsQYEmmkBy60Zgzy5REOleOz3w3s', true, true);
 
 --
 -- Table families
@@ -80,7 +80,7 @@ CREATE TABLE memberships (
 -- (used as foreign key in allocs)
 --
 CREATE TABLE items (
-    item_id uuid DEFAULT uuidv4() PRIMARY KEY,
+    item_id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
     user_id integer NOT NULL REFERENCES users ON DELETE CASCADE,
     create_user_id integer NOT NULL REFERENCES users ON DELETE CASCADE,
     category_id integer NOT NULL REFERENCES categories ON DELETE RESTRICT,
