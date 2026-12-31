@@ -39,7 +39,6 @@ final readonly class AdminFamilyDisplay
             "admin/family.html.twig",
             [
                 "familyId" => (int)$familyId,
-                "categories" => $this->db->findAllCategories()?->toArray() ?? [],
                 "queryParams" => $queryParams,
                 "preloadValues" => $preloadValues,
             ]
