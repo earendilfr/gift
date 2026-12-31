@@ -1,0 +1,38 @@
+---
+name: My first PHPMD rule set
+description: My custom rule set that checks my code...
+path:
+  - "src/"
+exclude-pattern:
+  - "*/vendor/*"
+rules:
+  - ref: rulesets/codesize.xml
+  - ref: rulesets/cleancode.xml
+    exclude:
+      - BooleanArgumentFlag
+      - MissingImport
+  - ref: rulesets/cleancode.xml/BooleanArgumentFlag
+    properties:
+      ignorepattern: "/(getFilters)/"
+  - ref: rulesets/cleancode.xml/MissingImport
+    properties:
+      ignore-global: true
+  - ref: rulesets/controversial.xml
+    exclude:
+      - CamelCasePropertyName
+  - ref: rulesets/design.xml
+  - ref: rulesets/naming.xml
+    exclude:
+      - ShortMethodName
+      - ShortVariable
+      - LongVariable
+  - ref: rulesets/naming.xml/ShortMethodName
+    properties:
+      exceptions: "__"
+  - ref: rulesets/naming.xml/ShortVariable
+    properties:
+      minimum: 2
+  - ref: rulesets/naming.xml/LongVariable
+    properties:
+      maximum: 50
+  - ref: rulesets/unusedcode.xml
