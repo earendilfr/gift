@@ -6,7 +6,9 @@ path:
 exclude-pattern:
   - "*/vendor/*"
 rules:
+  # Rule Codesize
   - ref: rulesets/codesize.xml
+  # Rule Cleancode
   - ref: rulesets/cleancode.xml
     exclude:
       - BooleanArgumentFlag
@@ -17,10 +19,13 @@ rules:
   - ref: rulesets/cleancode.xml/MissingImport
     properties:
       ignore-global: true
+  # Rule Controversial
   - ref: rulesets/controversial.xml
     exclude:
       - CamelCasePropertyName
+  # Rule design
   - ref: rulesets/design.xml
+  # Rule naming
   - ref: rulesets/naming.xml
     exclude:
       - ShortMethodName
@@ -35,4 +40,10 @@ rules:
   - ref: rulesets/naming.xml/LongVariable
     properties:
       maximum: 50
+  # Rule unusedcode
   - ref: rulesets/unusedcode.xml
+    exclude:
+      - UnusedFormalParameter
+  - ref: rulesets/unusedcode.xml/UnusedFormalParameter
+    properties:
+      exceptions: "request,response"

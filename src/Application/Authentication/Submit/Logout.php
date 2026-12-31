@@ -21,8 +21,10 @@ final readonly class Logout
     }
 
     public function __invoke(
+        ServerRequestInterface $request,
         ResponseInterface $response,
     ) {
+
         $this->logger->info(__(
             "Session for user %d will be closed",
             $this->session->get("userid"),
