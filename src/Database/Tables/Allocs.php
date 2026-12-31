@@ -83,17 +83,17 @@ trait Allocs
                               "user_id" => $user->user_id,
                               "item_id" => $item->item_id,
                           ]);
-        } else {
-            $query = $this->db
-                          ->insertQuery()
-                          ->insert(["user_id", "item_id", "bought"])
-                          ->into("allocs")
-                          ->values([
-                              "user_id" => $user->user_id,
-                              "item_id" => $item->item_id,
-                              "bought" => btos(true),
-                          ]);
+            return $this->db->execute($query)->rowCount() === 1;
         }
+        $query = $this->db
+                      ->insertQuery()
+                      ->insert(["user_id", "item_id", "bought"])
+                      ->into("allocs")
+                      ->values([
+                          "user_id" => $user->user_id,
+                          "item_id" => $item->item_id,
+                          "bought" => btos(true),
+                      ]);
         return $this->db->execute($query)->rowCount() === 1;
     }
 

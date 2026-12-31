@@ -4,7 +4,6 @@ namespace App\Application\Admin\Users\Submit;
 
 use Cake\Database\Connection;
 use Odan\Session\SessionInterface;
-use Odan\Session\SessionManagerInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\LoggerInterface;
@@ -24,7 +23,6 @@ final readonly class AdminUserApprove
         private readonly RedirectHandler $redirectHandler,
         private readonly TemplateRenderer $templateRenderer,
         private readonly LoggerInterface $logger,
-        private readonly SessionManagerInterface $sessionManager,
         private readonly SessionInterface $session,
         private readonly Connection $connection,
         private readonly Mailer $mailer,
@@ -37,7 +35,6 @@ final readonly class AdminUserApprove
         ResponseInterface $response,
         array $args = [],
     ): ResponseInterface {
-        $submitValues = array_map("trim", (array)$request->getParsedBody());
         $queryParams = array_map("trim",$request->getQueryParams());
         $userId = $args["uid"];
 
@@ -63,13 +60,13 @@ final readonly class AdminUserApprove
 
             # We validate if the user has an email and, in this case,
             # we send an email with the new password to the user
-            $email = new Email()
-                ->subject(__("Gift Registry account approved"))
-                ->text($this->mailer->getMessageFromTemplate(
-                    "email/approve-account.email",
-                    [ "username" => $user->username, "password" => $newPassword ],
-                ))
-                ->to(new Address($user->email, $user->fullname));
+            $email = new Email();
+            $email->subject(__("Gift Registry account approved"))
+                  ->text($this->mailer->getMessageFromTemplate(
+                      "email/approve-account.email",
+                      [ "username" => $user->username, "password" => $newPassword ],
+                  ))
+                  ->to(new Address($user->email, $user->fullname));
             if (!$this->mailer->send($email)) {
                 throw new GenericException(
                     __("Unable to send the new password to %s(%s).", $user->username, $user->email),

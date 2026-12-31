@@ -4,7 +4,6 @@ namespace App\Application\Authentication\Submit;
 
 use Cake\Database\Connection;
 use Odan\Session\SessionInterface;
-use Odan\Session\SessionManagerInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\LoggerInterface;
@@ -23,7 +22,6 @@ final readonly class Register
         private readonly RedirectHandler $redirectHandler,
         private readonly TemplateRenderer $templateRenderer,
         private readonly LoggerInterface $logger,
-        private readonly SessionManagerInterface $sessionManager,
         private readonly SessionInterface $session,
         private readonly RegisterValidation $validation,
         private readonly Connection $connection,

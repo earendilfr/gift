@@ -31,11 +31,12 @@ final readonly class RegisterDatabaseService extends Service
                       ->insert(array_keys($userDb))
                       ->values($userDb)
                       ->into("users");
-        if (!$user_id = $this->db->execute($query)->lastInsertId()) {
+        $userId = $this->db->execute($query)->lastInsertId();
+        if (!$userId) {
             throw new GenericException(
                 __("Unable to create user %s. Check with your admin.", $user->username),
             );
         }
-        return $user_id;
+        return $userId;
     }
 }

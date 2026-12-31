@@ -100,7 +100,8 @@ final readonly class AdminFamiliesDatabaseService extends Service
                           "user_id" => $user->user_id,
                           "family_id" => $family->family_id,
                       ]);
-        if (!$count = $this->db->execute($query)->rowCount()) {
+
+        if ($this->db->execute($query)->rowCount() <= 0) {
             throw new GenericException(
                 __(
                     "Unable to approve the user %s in family %s. Check with your admin.",
@@ -109,7 +110,7 @@ final readonly class AdminFamiliesDatabaseService extends Service
                 )
             );
         }
-        return $count > 0;
+        return true;
     }
 
     public function deleteUserInFamily(

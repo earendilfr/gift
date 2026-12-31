@@ -3,7 +3,6 @@
 namespace App\Application\Middleware\DB;
 
 use Odan\Session\SessionInterface;
-use Odan\Session\SessionManagerInterface;
 use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -19,7 +18,6 @@ use App\Module\Responder\RedirectHandler;
 final readonly class EventExists implements MiddlewareInterface
 {
     public function __construct ( 
-        private readonly SessionManagerInterface $sessionManager,
         private readonly SessionInterface $session,
         private readonly RedirectHandler $redirectHandler,
         private readonly RouteParserInterface $routeParser,

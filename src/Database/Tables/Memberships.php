@@ -11,7 +11,6 @@ trait Memberships
     public function addUserInFamilies (
         User $user,
         array $families,
-        bool $approved = false,
     ): bool {
         $query = $this->db
                       ->insertQuery()
@@ -22,7 +21,7 @@ trait Memberships
                 $query->values([
                     "user_id" => $user->user_id,
                     "family_id" => $family->family_id,
-                    "approved" => btos($approved),
+                    "approved" => btos(false),
                 ]);
             }
         }
@@ -32,7 +31,6 @@ trait Memberships
     public function addUsersInFamily(
         array $users,
         Family $family,
-        bool $approved = false,
     ): bool {
         $query = $this->db
                       ->insertQuery()
@@ -42,7 +40,7 @@ trait Memberships
             $query->values([
                 "user_id" => $user->user_id,
                 "family_id" => $family->family_id,
-                "approved" => btos($approved),
+                "approved" => btos(true),
             ]);
         }
         return $this->db->execute($query)->rowCount() > 0;

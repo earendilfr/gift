@@ -45,12 +45,13 @@ trait Categories
                       ->insert(array_keys($categoryDb))
                       ->into("categories")
                       ->values($categoryDb);
-        if (!$category_id = $this->db->execute($query)->lastInsertId()) {
+        $categoryId = $this->db->execute($query)->lastInsertId();
+        if (!$categoryId) {
             throw new GenericException(
                 __("Unable to create category %s. Check with your admin.", $category->categoryname),
             );
         }
-        return $category_id;
+        return $categoryId;
     }
 
     public function deleteCategory(Category $category): bool {
@@ -58,12 +59,12 @@ trait Categories
                       ->deleteQuery()
                       ->delete("categories")
                       ->where(["category_id" => $category->category_id]);
-        if (!$count = $this->db->execute($query)->rowCount()) {
+        if ($this->db->execute($query)->rowCount() < 1) {
             throw new GenericException(
                 __("Unable to delete category %s. Check with your admin.", $category->categoryname),
             );
         }
-        return $count > 0;
+        return true;
     }
 
     public function updateCategory(Category $category): bool {
@@ -72,11 +73,11 @@ trait Categories
                       ->update("categories")
                       ->set($category->toDb())
                       ->where(["category_id" => $category->category_id]);
-        if (!$count = $this->db->execute($query)->rowCount()) {
+        if (!$this->db->execute($query)->rowCount() < 1) {
             throw new GenericException(
                 __("Unable to update category %s. Check with your admin.", $category->categoryname),
             );
         }
-        return $count > 0;
+        return true;
     }
 }

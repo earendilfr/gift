@@ -4,7 +4,6 @@ namespace App\Application\Admin\GlobalEvents\Submit;
 
 use Cake\Database\Connection;
 use Odan\Session\SessionInterface;
-use Odan\Session\SessionManagerInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\LoggerInterface;
@@ -20,7 +19,6 @@ final readonly class AdminGlobalEventDelete
         private readonly RedirectHandler $redirectHandler,
         private readonly TemplateRenderer $templateRenderer,
         private readonly LoggerInterface $logger,
-        private readonly SessionManagerInterface $sessionManager,
         private readonly SessionInterface $session,
         private readonly Connection $connection,
         private readonly AdminGlobalEventsDatabaseService $db,
@@ -32,7 +30,6 @@ final readonly class AdminGlobalEventDelete
         ResponseInterface $response,
         array $args = [],
     ): ResponseInterface {
-        $submitValues = array_map("trim", (array)$request->getParsedBody());
         $queryParams = array_map("trim",$request->getQueryParams());
         $eventId = $args["eid"];
 

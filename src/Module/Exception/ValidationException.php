@@ -11,15 +11,15 @@ class ValidationException extends \RuntimeException
         string $message = "Validation errors",
     ) {
         parent::__construct($message);
-        $this->validationErrors = $this->transformCakephpValidationErrorsToOutputFormat($validationErrors);
+        $this->validationErrors = $this->validationErrorFormat($validationErrors);
     }
 
-    private function transformCakephpValidationErrorsToOutputFormat(
+    private function validationErrorFormat(
         array $validationErrors,
     ): array {
         $output = [];
         foreach($validationErrors as $fieldName => $fieldErrors) {
-            foreach($fieldErrors as $ruleName => $ruleMessage) {
+            foreach(array_values($fieldErrors) as $ruleMessage) {
                 $message = is_array($ruleMessage) ?
                     implode(", ", $ruleMessage) :
                     $ruleMessage;

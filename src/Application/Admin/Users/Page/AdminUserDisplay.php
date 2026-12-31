@@ -27,15 +27,13 @@ final readonly class AdminUserDisplay
         ResponseInterface $response,
         array $args = [],
     ) {
-        $submitValues = array_map("trim", (array)$request->getParsedBody());
         $queryParams = array_map("trim", $request->getQueryParams());
         $userId = $args["uid"] ?? 0;
 
-        if ($userId > 0) {
-            $preloadValues = $this->db->findUserById($userId)?->toArray() ?? [];
-        } else {
-            $preloadValues = [];
-        }
+        $preloadValues = ($userId > 0) ?
+            $this->db->findUserById($userId)?->toArray() ?? [] :
+            [];
+        
         return $this->templateRenderer->render(
             $response,
             "admin/user.html.twig",

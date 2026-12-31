@@ -13,6 +13,7 @@ final readonly class GlobalEventValidation
 {
     public function __construct (
         private AdminGlobalEventsDatabaseService $db,
+        private Validation $validation,
     ) {
     }
 
@@ -32,7 +33,7 @@ final readonly class GlobalEventValidation
                   ->requirePresence("event_date", true, __("Field is required"))
                   ->add("event_date", "dateOrDatetime",[
                       "rule" => function ($value, $context): bool {
-                          return Validation::datetime($value) || Validation::date($value);
+                          return $this->validation->datetime($value) || $this->validation->date($value);
                       },
                       "message" => __("Global Event require a valide date"),
                   ])

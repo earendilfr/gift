@@ -4,7 +4,6 @@ namespace App\Application\Admin\Users\Submit;
 
 use Cake\Database\Connection;
 use Odan\Session\SessionInterface;
-use Odan\Session\SessionManagerInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\LoggerInterface;
@@ -20,7 +19,6 @@ final readonly class AdminUserDelete
         private readonly RedirectHandler $redirectHandler,
         private readonly TemplateRenderer $templateRenderer,
         private readonly LoggerInterface $logger,
-        private readonly SessionManagerInterface $sessionManager,
         private readonly SessionInterface $session,
         private readonly Connection $connection,
         private readonly AdminUsersDatabaseService $db,
@@ -32,7 +30,6 @@ final readonly class AdminUserDelete
         ResponseInterface $response,
         array $args = [],
     ): ResponseInterface {
-        $submitValues = array_map("trim", (array)$request->getParsedBody());
         $queryParams = array_map("trim",$request->getQueryParams());
         $userId = $args["uid"];
 
@@ -51,7 +48,7 @@ final readonly class AdminUserDelete
             $this->session->setValues([
                 "formLevel" => "info",
                 "formMessage" => $msg,
-            ])
+            ]);
 
             return $this->redirectHandler
                         ->redirectToRouteName(
@@ -64,7 +61,7 @@ final readonly class AdminUserDelete
             $this->session->setValues([
                 "formLevel" => "error",
                 "formMessage" => $ex->getMessage(),
-            ])
+            ]);
             return $this->templateRenderer->render(
                 $response->withStatus(417),
                 "admin/users.html.twig",

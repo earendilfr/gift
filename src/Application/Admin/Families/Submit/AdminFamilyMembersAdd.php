@@ -4,7 +4,6 @@ namespace App\Application\Admin\Families\Submit;
 
 use Cake\Database\Connection;
 use Odan\Session\SessionInterface;
-use Odan\Session\SessionManagerInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\LoggerInterface;
@@ -23,7 +22,6 @@ final readonly class AdminFamilyMembersAdd
         private RedirectHandler $redirectHandler,
         private TemplateRenderer $templateRenderer,
         private LoggerInterface $logger,
-        private SessionManagerInterface $sessionManager,
         private SessionInterface $session,
         private Connection $connection,
         private FamilyValidation $familyValidation,
@@ -49,13 +47,13 @@ final readonly class AdminFamilyMembersAdd
             foreach ($submitValues["members"] as $memberId) {
                 $user = $this->db->findUserbyId($memberId);
                 if (!$user->user_id) {
-                    throw new GenericException(__("No User with this id %d", $userId));
+                    throw new GenericException(__("No User with this id %d", $memberId));
                 }
                 $members[] = $user;
             }
 
             $this->connection->begin();
-            $this->db->addUsersInFamily($members, $family, true);
+            $this->db->addUsersInFamily($members, $family);
             $this->connection->commit();
             $msg = __("Users have been added and approved in family %s", $family->familyname);
             $this->logger->notice($msg);

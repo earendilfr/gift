@@ -89,7 +89,7 @@ final readonly class HomeDatabaseService extends Service
         );
     }
 
-    public function RegisterShopFor(User $loggedUser, User $shopUser): bool {
+    public function registerShopFor(User $loggedUser, User $shopUser): bool {
         $query = $this->db
                       ->insertQuery()
                       ->insert(["user_id", "shop_user_id"])
@@ -98,15 +98,16 @@ final readonly class HomeDatabaseService extends Service
                           "shop_user_id" => $shopUser->user_id,
                       ])
                       ->into("shoppers");
-        if ($count = $this->db->execute($query)->rowCount() !== 1) {
-            throw new GenericException(
-                __("Unable to register for shopping for user %u. Check with your admin.", $loggedUser-->username),
-            );
+        if ($this->db->execute($query)->rowCount() !== 1) {
+            throw new GenericException(__(
+                "Unable to register for shopping for user %u. Check with your admin.",
+                $loggedUser-->username,
+            ));
         }
-        return $count === 1;
+        return true;
     }
 
-    public function UnregisterShopFor(User $loggedUser, User $shopUser): bool {
+    public function unregisterShopFor(User $loggedUser, User $shopUser): bool {
         $query = $this->db
                       ->deleteQuery()
                       ->delete("shoppers")
@@ -114,11 +115,12 @@ final readonly class HomeDatabaseService extends Service
                           "user_id" => $loggedUser->user_id,
                           "shop_user_id" => $shopUser->user_id,
                       ]);
-        if ($count = $this->db->execute($query)->rowCount() !== 1) {
-            throw new GenericException(
-                __("Unable to unregister for shopping for user %u. Check with your admin.", $loggedUser-->username),
-            );
+        if ($this->db->execute($query)->rowCount() !== 1) {
+            throw new GenericException(__(
+                "Unable to unregister for shopping for user %u. Check with your admin.",
+                $loggedUser-->username,
+            ));
         }
-        return $count === 1;
+        return true;
     }
 }

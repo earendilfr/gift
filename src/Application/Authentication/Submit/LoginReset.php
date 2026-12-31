@@ -4,7 +4,6 @@ namespace App\Application\Authentication\Submit;
 
 use Cake\Database\Connection;
 use Odan\Session\SessionInterface;
-use Odan\Session\SessionManagerInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\LoggerInterface;
@@ -25,7 +24,6 @@ final readonly class LoginReset
         private readonly RedirectHandler $redirectHandler,
         private readonly TemplateRenderer $templateRenderer,
         private readonly LoggerInterface $logger,
-        private readonly SessionManagerInterface $sessionManager,
         private readonly SessionInterface $session,
         private readonly Connection $connection,
         private readonly Mailer $mailer,
@@ -38,10 +36,10 @@ final readonly class LoginReset
         ResponseInterface $response,
     ): ResponseInterface {
         $submitValues = array_map("trim",(array)$request->getParsedBody());
-        $queryParams = array_map("trim",$request->getQueryParams());
 
         try {
-            if (($user = $this->db->findUserByName($submitValues["inputreset"]))->user_id) {
+            $user = $this->db->findUserByName($submitValues["inputreset"]);
+            if ($user->user_id) {
                 $newPassword = $user->reinitPassword();
                 $this->connection->begin();
                 if (!$this->db->updateUser($user)) {
@@ -51,13 +49,13 @@ final readonly class LoginReset
                 }
                 $this->connection->commit();
 
-                $email = new Email()
-                    ->subject(__("Gift Registry account approved"))
-                    ->text($this->mailer->getMessageFromTemplate(
-                        "email/resset-password.email",
-                        [ "username" => $user->username, "password" => $newPassword ],
-                    ))
-                    ->to(new Address($user->email, $user->fullname));
+                $email = new Email();
+                $email->subject(__("Gift Registry account approved"))
+                      ->text($this->mailer->getMessageFromTemplate(
+                          "email/resset-password.email",
+                          [ "username" => $user->username, "password" => $newPassword ],
+                      ))
+                      ->to(new Address($user->email, $user->fullname));
                 if (!$this->mailer->send($email)) {
                     throw new GenericException(
                         __("Unable to send the new password to %s(%s).", $user->username, $user->email),

@@ -18,11 +18,10 @@ abstract class Entity implements \JsonSerializable
 
     public function toDb(): array {
         return array_map(
-            function ($v) {
-                if (is_bool($v)) {
-                    return btos($v);
-                }
-                return $v;
+            function ($val) {
+                return is_bool($val) ?
+                    btos($val) :
+                    $val;
             },
             array_filter((array)$this, "is_not_null"),
         );

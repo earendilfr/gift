@@ -3,7 +3,6 @@
 namespace App\Module\Responder;
 
 use Odan\Session\SessionInterface;
-use Odan\Session\SessionManagerInterface;
 use Psr\Http\Message\ResponseInterface;
 use Slim\Views\Twig;
 

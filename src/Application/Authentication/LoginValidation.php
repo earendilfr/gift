@@ -30,7 +30,7 @@ final readonly class LoginValidation
         $validator->requirePresence("email", true, __("Field is required"))
                   ->email("email", false, __("Invalid email"));
 
-        $errors = $validator->validate($userLoginValues);
+        $errors = $validator->validate($userPasswordResetValues);
         if ($errors) {
             throw new ValidationException($errors);
         }

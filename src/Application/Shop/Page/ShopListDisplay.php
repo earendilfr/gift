@@ -29,7 +29,6 @@ final readonly class ShopListDisplay
         ResponseInterface $response,
         array $args = [],
     ) {
-        $submitValues = array_map("trim", (array)$request->getParsedBody());
         $queryParams = array_map("trim", $request->getQueryParams());
         $shopUser = $this->db->findUserById($shopUserId = $args["uid"]);
 

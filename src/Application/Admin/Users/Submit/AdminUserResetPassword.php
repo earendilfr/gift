@@ -4,7 +4,6 @@ namespace App\Application\Admin\Users\Submit;
 
 use Cake\Database\Connection;
 use Odan\Session\SessionInterface;
-use Odan\Session\SessionManagerInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\LoggerInterface;
@@ -23,7 +22,6 @@ final readonly class AdminUserResetPassword
         private readonly RedirectHandler $redirectHandler,
         private readonly TemplateRenderer $templateRenderer,
         private readonly LoggerInterface $logger,
-        private readonly SessionManagerInterface $sessionManager,
         private readonly SessionInterface $session,
         private readonly Connection $connection,
         private readonly Mailer $mailer,
@@ -36,7 +34,6 @@ final readonly class AdminUserResetPassword
         ResponseInterface $response,
         array $args = [],
     ): ResponseInterface {
-        $submitValues = array_map("trim", (array)$request->getParsedBody());
         $queryParams = array_map("trim",$request->getQueryParams());
         $userId = $args["uid"];
 
@@ -55,13 +52,13 @@ final readonly class AdminUserResetPassword
             $this->db->updateUser($user);
             $this->connection->commit();
 
-            $email = new Email()
-                ->subject(__("Gift Registry Password reset"))
-                ->text($this->mailer->getMessageFromTemplate(
-                    "email/password-reset.email",
-                    [ "password" => $newPassword ],
-                ))
-                ->to(new Address($user->email, $user->fullname));            
+            $email = new Email();
+            $email->subject(__("Gift Registry Password reset"))
+                  ->text($this->mailer->getMessageFromTemplate(
+                      "email/password-reset.email",
+                      [ "password" => $newPassword ],
+                  ))
+                  ->to(new Address($user->email, $user->fullname));            
 
             if (!$this->mailer->send($email)) {
                 throw new GenericException(

@@ -4,7 +4,6 @@ namespace App\Application\Shop\Submit;
 
 use Cake\Database\Connection;
 use Odan\Session\SessionInterface;
-use Odan\Session\SessionManagerInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\LoggerInterface;
@@ -22,7 +21,6 @@ final readonly class ShopUnregister
         private RedirectHandler $redirectHandler,
         private TemplateRenderer $templateRenderer,
         private LoggerInterface $logger,
-        private SessionManagerInterface $sessionManager,
         private SessionInterface $session,
         private Connection $connection,
         private HomeDatabaseService $db,
@@ -34,7 +32,6 @@ final readonly class ShopUnregister
         ResponseInterface $response,
         array $args = [],
     ): ResponseInterface {
-        $submitValues = array_map("trim", (array)$request->getParsedBody());
         $queryParams = array_map("trim",$request->getQueryParams());
 
         try {
@@ -47,7 +44,7 @@ final readonly class ShopUnregister
             }
 
             $this->connection->begin();
-            if ($this->db->UnregisterShopFor($loggedUser, $shopUser)) {
+            if ($this->db->unregisterShopFor($loggedUser, $shopUser)) {
                 throw new GenericException(
                     __("Unable to unregister to shop for %s", $shopUser->fullname),
                 );

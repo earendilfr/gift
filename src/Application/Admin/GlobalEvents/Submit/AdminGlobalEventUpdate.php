@@ -4,7 +4,6 @@ namespace App\Application\Admin\GlobalEvents\Submit;
 
 use Cake\Database\Connection;
 use Odan\Session\SessionInterface;
-use Odan\Session\SessionManagerInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\LoggerInterface;
@@ -23,7 +22,6 @@ final readonly class AdminGlobalEventUpdate
         private RedirectHandler $redirectHandler,
         private TemplateRenderer $templateRenderer,
         private LoggerInterface $logger,
-        private SessionManagerInterface $sessionManager,
         private SessionInterface $session,
         private Connection $connection,
         private GlobalEventValidation $globalEventValidation,

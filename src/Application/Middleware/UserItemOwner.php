@@ -3,7 +3,6 @@
 namespace App\Application\Middleware;
 
 use Odan\Session\SessionInterface;
-use Odan\Session\SessionManagerInterface;
 use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -18,7 +17,6 @@ use App\Module\Responder\RedirectHandler;
 final readonly class UserItemOwner implements MiddlewareInterface
 {
     public function __construct (
-        private readonly SessionManagerInterface $sessionManager,
         private readonly SessionInterface $session,
         private readonly RedirectHandler $redirectHandler,
         private readonly RouteParserInterface $routeParser,
@@ -34,7 +32,8 @@ final readonly class UserItemOwner implements MiddlewareInterface
     ): ResponseInterface {
         $shopUserId = $request->getAttribute("uid");
         $itemId = $request->getAttribute("iid");
-        if ($loggedUserId = $this->session->get("userId") !== null && $shopUserId && $itemId) {
+        $loggedUserId = $this->session->get("userId");
+        if ($loggedUserId && $shopUserId && $itemId) {
             if ($this->db->isItemOwner($loggedUserId, $shopUserId, $itemId)) {
                 return $handler->handle($request);
             }

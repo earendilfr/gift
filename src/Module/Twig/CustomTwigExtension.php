@@ -33,7 +33,7 @@ final class CustomTwigExtension extends AbstractExtension
                 );
             }, ['pre_escape' => 'html', 'is_safe' => ['html']]),
             # Twig generate Delete button
-            new TwigFilter ("btndelete", function(?string $href = null, string $item = null, bool $disabled = FALSE) {
+            new TwigFilter ("btndelete", function(?string $href = null, string $item = null, bool $disabled = false) {
                 return sprintf(
                     '<form method="post" action="%1$s" onSubmit="%2$s"><button type="submit" class="py-0 btn btn-link" aria-label="Delete" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Delete" %3$s><i class="bi bi-trash fs-6 text-danger"></i></button></form>',
                     $href,

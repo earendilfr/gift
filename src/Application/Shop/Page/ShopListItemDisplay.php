@@ -29,16 +29,14 @@ final readonly class ShopListItemDisplay
         ResponseInterface $response,
         array $args = [],
     ) {
-        $submitValues = array_map("trim", (array)$request->getParsedBody());
         $queryParams = array_map("trim", $request->getQueryParams());
         $shopUserId = $args["uid"];
-        $itemId = $args["iid"] ?? 0;
+        $itemId = $args["iid"];
 
-        if ($itemId > 0) {
-            $preloadValues = $this->db->findItemById($itemId)?->toArray() ?? [];
-        } else {
-            $preloadValues = [];
-        }
+        $preloadValues = ($itemId) ?
+            $this->db->findItemById($itemId)?->toArray() ?? [] :
+            [];
+        
         $categories = $this->db->findAllCategories();
         return $this->templateRenderer->render(
             $response,

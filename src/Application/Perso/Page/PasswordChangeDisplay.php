@@ -26,7 +26,6 @@ final readonly class PasswordChangeDisplay
         ServerRequestInterface $request,
         ResponseInterface $response,
     ) {
-        $submitValues = array_map("trim", (array)$request->getParsedBody());
         $queryParams = array_map("trim", $request->getQueryParams());
 
         $loggedUser = $this->db->findUserById($this->session->get("userId"));
@@ -35,7 +34,7 @@ final readonly class PasswordChangeDisplay
             "perso/password-change.html.twig",
             [
                 "queryParams" => $queryParams,
-                "user" => $user,
+                "user" => $loggedUser,
             ],
         );
     }

@@ -27,15 +27,12 @@ final readonly class AdminGlobalEventDisplay
         ResponseInterface $response,
         array $args = [],
     ) {
-        $submitValues = array_map("trim", (array)$request->getParsedBody());
         $queryParams = array_map("trim", $request->getQueryParams());
         $eventId = $args["eid"] ?? 0;
 
-        if ($eventId > 0) {
-            $preloadValues = $this->db->findGlobalEventById($eventId)->toArray() ?? [];
-        } else {
-            $preloadValues = [];
-        }
+        $preloadValues = ($eventId > 0) ?
+            $this->db->findGlobalEventById($eventId)->toArray() ?? [] :
+            [];
 
         return $this->templateRenderer->render(
             $response,

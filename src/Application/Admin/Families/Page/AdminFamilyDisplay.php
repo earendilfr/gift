@@ -27,15 +27,13 @@ final readonly class AdminFamilyDisplay
         ResponseInterface $response,
         array $args = [],
     ) {
-        $submitValues = array_map("trim", (array)$request->getParsedBody());
         $queryParams = array_map("trim", $request->getQueryParams());
         $familyId = $args["fid"] ?? 0;
 
-        if ($familyId > 0) {
-            $preloadValues = $this->db->findFamilyById($familyId)?->toArray() ?? [];
-        } else {
-            $preloadValues = [];
-        }
+        $preloadValues = ($familyId > 0) ?
+            $this->db->findFamilyById($familyId)?->toArray() ?? [] :
+            [];
+        
         return $this->templateRenderer->render(
             $response,
             "admin/family.html.twig",

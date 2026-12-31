@@ -44,12 +44,14 @@ trait Events
                       ->insert(array_keys($eventDb))
                       ->into("events")
                       ->values($eventDb);
-        if (!$event_id = $this->db->execute($query)->lastInsertId()) {
-            throw new GenericException(
-                __("Unable to create event %s. Check with your admin.", $event->description),
-            );
+        $eventId = $this->db->execute($query)->lastInsertId();
+        if (!$eventId) {
+            throw new GenericException(__(
+                "Unable to create event %s. Check with your admin.",
+                $event->description,
+            ));
         }
-        return $event_id;
+        return $eventId;
     }
 
     public function updateEvent(Event $event): bool {
@@ -58,12 +60,13 @@ trait Events
                       ->update("events")
                       ->set($event->toDb())
                       ->where(["event_id" => $event->event_id]);
-        if (!$count = $this->db->execute($query)->rowCount()) {
-            throw new GenericException(
-                __("Unable to update event %s. Check with your admin.", $event->description),
-            );
+        if ($this->db->execute($query)->rowCount() < 1) {
+            throw new GenericException(__(
+                "Unable to update event %s. Check with your admin.",
+                $event->description,
+            ));
         }
-        return $count > 0;
+        return true;
     }
 
     public function deleteEvent(Event $event): bool {
@@ -71,11 +74,12 @@ trait Events
                       ->deleteQuery()
                       ->delete("events")
                       ->where(["event_id" => $event->event_id]);
-        if (!$count = $this->db->execute($query)->rowCount()) {
-            throw new GenericException(
-                __("Unable to delete event %s. Check with your admin.", $event->description),
-            );
+        if ($this->db->execute($query)->rowCount() < 1) {
+            throw new GenericException(__(
+                "Unable to delete event %s. Check with your admin.",
+                $event->description,
+            ));
         }
-        return $count > 0;
+        return true;
     }
 }

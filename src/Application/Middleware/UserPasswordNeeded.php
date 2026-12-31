@@ -3,7 +3,6 @@
 namespace App\Application\Middleware;
 
 use Odan\Session\SessionInterface;
-use Odan\Session\SessionManagerInterface;
 use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -18,7 +17,6 @@ use App\Module\Responder\RedirectHandler;
 final readonly class UserPasswordNeeded implements MiddlewareInterface
 {
     public function __construct (
-        private readonly SessionManagerInterface $sessionManager,
         private readonly SessionInterface $session,
         private readonly RedirectHandler $redirectHandler,
         private readonly RouteParserInterface $routeParser,
@@ -33,9 +31,10 @@ final readonly class UserPasswordNeeded implements MiddlewareInterface
         RequestHandlerInterface $handler,
     ): ResponseInterface {
         # Check if user is logged in
-        if ($loggedUserId = $this->session->get("userId") !== null) {
-            $loggerUser = $this->db->findUserById($loggedUserId);
-            if (!$loggerUser->need_password_change) {
+        $loggedUserId = $this->session->get("userId");
+        if ($loggedUserId !== null) {
+            $loggedUser = $this->db->findUserById($loggedUserId);
+            if (!$loggedUser->need_password_change) {
                 return $handler->handle($request);
             }
             $response = $this->responseFactory->createResponse();

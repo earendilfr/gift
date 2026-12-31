@@ -27,15 +27,12 @@ final readonly class AdminCategoryDisplay
         ResponseInterface $response,
         array $args = [],
     ) {
-        $submitValues = array_map("trim_recursive", (array)$request->getParsedBody());
         $queryParams = array_map("trim_recursive", $request->getQueryParams());
         $categoryId = $args["cid"] ?? 0;
 
-        if ($categoryId > 0) {
-            $preloadValues = $this->db->findCategoryById($categoryId)?->toArray() ?? [];
-        } else {
-            $preloadValues = [];
-        }
+        $preloadValues = ($categoryId > 0) ?
+            $this->db->findCategoryById($categoryId)?->toArray() ?? [] :
+            [];
 
         return $this->templateRenderer
                     ->render(

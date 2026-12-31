@@ -33,7 +33,8 @@ final readonly class UserAuthentified implements MiddlewareInterface
         RequestHandlerInterface $handler,
     ): ResponseInterface {
         # Check if user is logged in
-        if (($loggedUserId = $this->session->get("userId")) !== null) {
+        $loggedUserId = $this->session->get("userId");
+        if ($loggedUserId) {
             $loggerUser = $this->db->findUserById($loggedUserId);
             if ($loggerUser->approved) {
                 return $handler->handle($request);

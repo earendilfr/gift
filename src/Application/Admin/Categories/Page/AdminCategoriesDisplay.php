@@ -26,7 +26,6 @@ final readonly class AdminCategoriesDisplay
         ServerRequestInterface $request,
         ResponseInterface $response,
     ) {
-        $submitValues = array_map("trim_recursive", (array)$request->getParsedBody());
         $queryParams = array_map("trim_recursive", $request->getQueryParams());
 
         $categories = $this->db->findAllCategoriesWithItems();

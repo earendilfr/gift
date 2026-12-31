@@ -27,7 +27,6 @@ final readonly class AdminFamilyMembersDisplay
         ResponseInterface $response,
         array $args = [],
     ) {
-        $submitValues = array_map("trim", (array)$request->getParsedBody());
         $queryParams = array_map("trim", $request->getQueryParams());
         $familyId = $args["fid"] ?? 0;
 

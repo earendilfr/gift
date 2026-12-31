@@ -38,7 +38,6 @@ function __(?string $message, ...$context): string {
 function array_map_recursive(
     ?callable $callback,
     array $array,
-    array ...$arrays,
 ): array {
     $func = function ($item) use (&$func, &$callback) {
         return is_array($item) ? array_map_recursive($func, $item) : call_user_func($callback, $item);

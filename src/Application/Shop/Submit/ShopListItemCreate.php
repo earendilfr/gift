@@ -4,7 +4,6 @@ namespace App\Application\Shop\Submit;
 
 use Cake\Database\Connection;
 use Odan\Session\SessionInterface;
-use Odan\Session\SessionManagerInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\LoggerInterface;
@@ -23,7 +22,6 @@ final readonly class ShopListItemCreate
         private readonly RedirectHandler $redirectHandler,
         private readonly TemplateRenderer $templateRenderer,
         private readonly LoggerInterface $logger,
-        private readonly SessionManagerInterface $sessionManager,
         private readonly SessionInterface $session,
         private readonly Connection $connection,
         private readonly ItemValidation $itemValidation,
@@ -51,14 +49,7 @@ final readonly class ShopListItemCreate
                 throw new GenericException(__("No user with id %d.", $shopUserId));
             }
             $this->connection->begin();
-            #if ($dbg = $this->db->createItem($shopItem)) {
-            #    throw new GenericException(__(
-            #        "Unable to create item %s for user %s",
-            #        $shopItem->description,
-            #        $shopUser->fullname,
-            #    ));
-            #}
-            $dbg = $this->db->createItem($shopItem);
+            $this->db->createItem($shopItem);
             $this->connection->commit();
             $msg = __("You have created the item %s", $shopItem->description);
             $this->logger->notice($msg);

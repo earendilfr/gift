@@ -30,8 +30,10 @@ final class TwigCustomMiddleware implements MiddlewareInterface
             "uri" => $request->getUri(),
             "currentRouteName" => RouteContext::fromRequest($request)->getRoute()?->getName(),
         ];
-        if ($loggedUserId = $this->session->get("userId")) {
-            if (($user = $this->db->findUserById($loggedUserId))->approved) {
+        $loggedUserId = $this->session->get("userId");
+        if ($loggedUserId) {
+            $user = $this->db->findUserById($loggedUserId);
+            if ($user->approved) {
                 $attributes = array_merge(
                     $attributes,
                     [

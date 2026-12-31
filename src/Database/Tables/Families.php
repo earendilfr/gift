@@ -45,12 +45,14 @@ trait Families
                       ->insert(array_keys($familyDb))
                       ->into("families")
                       ->values($familyDb);
-        if (!$family_id = $this->db->execute($query)->lastInsertId()) {
-            throw new GenericException(
-                __("Unable to create family %s. Check with your admin.", $family->familyname),
-            );
+        $familyId = $this->db->execute($query)->lastInsertId();
+        if (!$familyId) {
+            throw new GenericException(__(
+                "Unable to create family %s. Check with your admin.",
+                $family->familyname,
+            ));
         }
-        return $family_id;
+        return $familyId;
     }
 
     public function updateFamily(Family $family): bool {
@@ -59,12 +61,13 @@ trait Families
                       ->update("families")
                       ->set($family->toDb())
                       ->where(["family_id" => $family->family_id]);
-        if (!$count = $this->db->execute($query)->rowCount()) {
-            throw new GenericException(
-                __("Unable to update family %s. Check with your admin.", $family->familyname),
-            );
+        if ($this->db->execute($query)->rowCount() < 1) {
+            throw new GenericException(__(
+                "Unable to update family %s. Check with your admin.",
+                $family->familyname,
+            ));
         }
-        return $count > 0;
+        return true;
     }
 
     public function deleteFamily(Family $family): bool {
@@ -72,11 +75,12 @@ trait Families
                       ->deleteQuery()
                       ->delete("families")
                       ->where(["family_id" => $family->family_id]);
-        if (!$count = $this->db->execute($query)->rowCount()) {
-            throw new GenericException(
-                __("Unable to delete family %s. Check with your admin.", $family->familyname)
-            );
+        if ($this->db->execute($query)->rowCount() < 1) {
+            throw new GenericException(__(
+                "Unable to delete family %s. Check with your admin.",
+                $family->familyname,
+            ));
         }
-        return $count > 0;
+        return true;
     }
 }

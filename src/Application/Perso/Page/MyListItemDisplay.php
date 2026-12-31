@@ -27,18 +27,15 @@ final readonly class MyListItemDisplay
         ResponseInterface $response,
         array $args = [],
     ) {
-        $submitValues = array_map("trim", (array)$request->getParsedBody());
         $queryParams = array_map("trim", $request->getQueryParams());
         $itemId = $args["id"];
 
-        if ($itemId) {
-            $preloadValues = $this->db->findItemById($itemId)?->toArray() ?? [];
-        } else {
-            $preloadValues = [];
-        }
+        $preloadValues = ($itemId) ?
+            $preloadValues = $this->db->findItemById($itemId)?->toArray() ?? [] :
+            [];
 
         return $this->templateRenderer->render(
-            $reponse,
+            $response,
             "shops/item.html.twig",
             [
                 "itemId" => (int)$itemId,

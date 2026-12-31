@@ -26,7 +26,6 @@ final readonly class AdminGlobalEventsDisplay
         ServerRequestInterface $request,
         ResponseInterface $response,
     ) {
-        $submitValues = array_map("trim", (array)$request->getParsedBody());
         $queryParams = array_map("trim", $request->getQueryParams());
 
         $globalEvents = $this->db->findAllGlobalEvents();

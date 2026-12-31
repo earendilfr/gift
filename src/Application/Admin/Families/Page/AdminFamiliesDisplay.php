@@ -26,7 +26,6 @@ final readonly class AdminFamiliesDisplay
         ServerRequestInterface $request,
         ResponseInterface $response,
     ) {
-        $submitValues = array_map("trim", (array)$request->getParsedBody());
         $queryParams = array_map("trim", $request->getQueryParams());
 
         $families = $this->db->findAllFamiliesWithMembers();

@@ -44,12 +44,14 @@ trait Users
                       ->insert(array_keys($userDb))
                       ->values($userDb)
                       ->into("users");
-        if (!$user_id = $this->db->execute($query)->lastInsertId()) {
-            throw new GenericException(
-                __("Unable to create user %s. Check with your admin.", $user->username),
-            );
+        $userId = $this->db->execute($query)->lastInsertId();
+        if (!$userId) {
+            throw new GenericException(__(
+                "Unable to create user %s. Check with your admin.",
+                $user->username,
+            ));
         }
-        return $user_id;
+        return $userId;
     }
 
     public function updateUser(User $user): bool {
@@ -58,12 +60,13 @@ trait Users
                       ->update("users")
                       ->set($user->toDb())
                       ->where(["user_id" => $user->user_id]);
-        if(!$count = $this->db->execute($query)->rowCount()) {
-            throw new GenericException(
-                __("Unable to update user %s. Check with your admin.", $user->username),
-            );
+        if($this->db->execute($query)->rowCount() < 1) {
+            throw new GenericException(__(
+                "Unable to update user %s. Check with your admin.",
+                $user->username,
+            ));
         }
-        return $count > 0;
+        return true;
     }
 
     public function deleteUser(User $user): bool {
@@ -71,11 +74,12 @@ trait Users
                       ->deleteQuery()
                       ->delete("users")
                       ->where(["user_id" => $user->user_id]);
-        if (!$count = $this->db->execute($query)->rowCount()) {
-            throw new GenericException(
-                __("Unable to delete user %s. Check with your admin.", $user->username),
-            );
+        if ($this->db->execute($query)->rowCount() < 1) {
+            throw new GenericException(__(
+                "Unable to delete user %s. Check with your admin.",
+                $user->username,
+            ));
         }
-        return $count > 0;
+        return true;
     }
 }
