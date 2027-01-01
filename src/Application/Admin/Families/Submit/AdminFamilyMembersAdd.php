@@ -66,7 +66,7 @@ final readonly class AdminFamilyMembersAdd
                         ->redirectToRouteName(
                             $response,
                             "admin-family-members-page",
-                            ["id" => $familyId],
+                            ["fid" => $familyId],
                         );
         } catch (ValidationException $ve) {
             $this->connection->rollback();
