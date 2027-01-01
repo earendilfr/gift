@@ -57,7 +57,7 @@ final readonly class AdminUserResetPassword
             }
 
             $email = new Email()
-                ->subject(__("Gift Registry Password reset"))
+                ->subject(__("Gift - Password reset required"))
                 ->text($this->mailer->getMessageFromTemplate(
                     "email/password-reset.email",
                     [ "password" => $newPassword ],

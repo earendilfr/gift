@@ -49,7 +49,7 @@ final readonly class LoginReset
                 }
 
                 $email = new Email()
-                    ->subject(__("Gift Registry account approved"))
+                    ->subject(__("Gift - Password reset required"))
                     ->text($this->mailer->getMessageFromTemplate(
                         "email/password-reset.email",
                         [
