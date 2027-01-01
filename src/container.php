@@ -175,7 +175,6 @@ return [
                 $mailSettings["port"] ?? 25,
             );
         }
-        $container->get(LoggerInterface::class)->notice($dsn);
         return new Mailer(Transport::fromDsn($dsn));
     },
 ];

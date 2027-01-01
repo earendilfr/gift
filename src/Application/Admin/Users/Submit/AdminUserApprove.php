@@ -56,22 +56,24 @@ final readonly class AdminUserApprove
                     __("Unable to approve user %s. Check with your admin.", $user->username),
                 );
             }
-            $this->connection->commit();
 
             # We validate if the user has an email and, in this case,
             # we send an email with the new password to the user
-            $email = new Email();
-            $email->subject(__("Gift Registry account approved"))
-                  ->text($this->mailer->getMessageFromTemplate(
-                      "email/approve-account.email",
-                      [ "username" => $user->username, "password" => $newPassword ],
-                  ))
-                  ->to(new Address($user->email, $user->fullname));
+            $email = new Email()
+                ->subject(__("Gift Registry account approved"))
+                ->text($this->mailer->getMessageFromTemplate(
+                    "email/approve-account.email",
+                    [ "username" => $user->username, "password" => $newPassword ],
+                ))
+                ->to(new Address($user->email, $user->fullname));
             if (!$this->mailer->send($email)) {
-                throw new GenericException(
-                    __("Unable to send the new password to %s(%s).", $user->username, $user->email),
-                );
+                throw new GenericException(__(
+                    "Unable to send the new password to %s(%s).",
+                    $user->username,
+                    $user->email,
+                ));
             }
+            $this->connection->commit();
 
             $msg = __("User %s has been approved and password sent to user", $user->username);
             $this->logger->notice($msg);
@@ -85,7 +87,7 @@ final readonly class AdminUserApprove
                             $response,
                             "admin-users-page",
                         );
-        } catch (GenericException $ex) {
+        } catch (GenericException | TransportExceptionInterface $ex) {
             $this->connection->rollback();
             $this->logger->error($ex->getMessage());
             $this->session->setValues([

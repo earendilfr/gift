@@ -47,28 +47,33 @@ final readonly class LoginReset
                         __("Unable to reset the password for user %s", $user->username),
                     );
                 }
-                $this->connection->commit();
 
-                $email = new Email();
-                $email->subject(__("Gift Registry account approved"))
-                      ->text($this->mailer->getMessageFromTemplate(
-                          "email/resset-password.email",
-                          [ "username" => $user->username, "password" => $newPassword ],
-                      ))
-                      ->to(new Address($user->email, $user->fullname));
+                $email = new Email()
+                    ->subject(__("Gift Registry account approved"))
+                    ->text($this->mailer->getMessageFromTemplate(
+                        "email/password-reset.email",
+                        [
+                            "username" => $user->username,
+                            "password" => $newPassword,
+                        ],
+                    ))
+                    ->to(new Address($user->email, $user->fullname));
                 if (!$this->mailer->send($email)) {
-                    throw new GenericException(
-                        __("Unable to send the new password to %s(%s).", $user->username, $user->email),
-                    );
+                    throw new GenericException(__(
+                        "Unable to send the new password to %s(%s).",
+                        $user->username,
+                        $user->email,
+                    ));
                 }
+                $this->connection->commit();
                 $this->logger->notice(
                     __("User %s has reset this password", $user->username),
                 );
             }
-        } catch (GenericException $ex) {
-            $this->logger->error($ex->getMessage()); 
-        } finally {
+        } catch (GenericException | TransportExceptionInterface $ex) {
             $this->connection->rollback();
+            $this->logger->error($ex->getMessage());
+        } finally {
             $this->session->setValues([
                 "formLevel" => "info",
                 "formMessage" => __(

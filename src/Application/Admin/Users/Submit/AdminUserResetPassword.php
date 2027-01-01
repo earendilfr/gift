@@ -49,22 +49,28 @@ final readonly class AdminUserResetPassword
 
             $this->connection->begin();
             $newPassword = $user->reinitPassword();
-            $this->db->updateUser($user);
-            $this->connection->commit();
+            if ($this->db->updateUser($user)) {
+                throw new GenericException(__(
+                    "Unable to reset the password for user %s",
+                    $user->username,
+                ));
+            }
 
-            $email = new Email();
-            $email->subject(__("Gift Registry Password reset"))
-                  ->text($this->mailer->getMessageFromTemplate(
-                      "email/password-reset.email",
-                      [ "password" => $newPassword ],
-                  ))
-                  ->to(new Address($user->email, $user->fullname));            
+            $email = new Email()
+                ->subject(__("Gift Registry Password reset"))
+                ->text($this->mailer->getMessageFromTemplate(
+                    "email/password-reset.email",
+                    [ "password" => $newPassword ],
+                ))
+                ->to(new Address($user->email, $user->fullname));            
 
             if (!$this->mailer->send($email)) {
                 throw new GenericException(
                     __("Unable to send the new password to user(%s)", $user->username, $user->email),
                 );
             }
+            $this->connection->commit();
+
             $msg = __("Password of user %s has been reset and sent by email", $user->username);
             $this->logger->notice($msg);
             $this->session->setValues([
@@ -76,7 +82,7 @@ final readonly class AdminUserResetPassword
                             $response,
                             "admin-users-page",
                         );
-        } catch (GenericException $ex) {
+        } catch (GenericException | TransportExceptionInterface $ex) {
             $this->connection->rollback();
             $this->logger->error($ex->getMessage());
             $this->session->setValues([
